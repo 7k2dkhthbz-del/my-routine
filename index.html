@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>コンディショニング</title>
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <!-- ▼ アイコン設定（キャッシュ回避のため ?v=3 を付与。GitHub上の画像が icon.jpg の場合は icon.png を icon.jpg に書き換えてください） -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=3">
+  <link rel="icon" type="image/png" href="./icon.png?v=3">
+  <link rel="manifest" href="./manifest.json?v=3">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="コンディショニング">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" id="themeColorMeta" content="#f1f5f9">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -667,75 +668,82 @@
       font-size: 13px;
       line-height: 1.6;
       resize: vertical;
-      outline: none;
     }
 
     .memo-area:focus {
-      border-color: var(--now-border);
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
     }
 
-    /* 14-day Heat Strip & Log List */
-    .heat-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .hm-cell {
-      aspect-ratio: 1;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--line);
+    /* 7-day History Bar & Past Memos */
+    .history-bars {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 42px;
       align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .hm-cell.lv1 { background: #cbd5e1; color: #0f172a; border-color: transparent; }
-    .hm-cell.lv2 { background: #64748b; color: #ffffff; border-color: transparent; }
-    .hm-cell.lv3 { background: #0f172a; color: #ffffff; border-color: transparent; }
-
-    [data-theme="dark"] .hm-cell.lv1 { background: #334155; color: #f8fafc; }
-    [data-theme="dark"] .hm-cell.lv2 { background: #64748b; color: #0f172a; }
-    [data-theme="dark"] .hm-cell.lv3 { background: #f8fafc; color: #0f172a; }
-
-    .hm-cell.is-today {
-      outline: 2px solid var(--ink);
-      outline-offset: 1px;
-    }
-
-    .log-list {
-      margin-top: 12px;
-      border-top: 1px solid var(--line);
-    }
-
-    .log-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 2px;
-      border-bottom: 1px solid var(--line);
+      gap: 10px;
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
 
-    .log-item:last-child {
-      border-bottom: none;
+    .hbar-date {
+      color: var(--ink-sub);
+      font-weight: 600;
     }
 
-    .tag {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
+    .hbar-track {
+      height: 10px;
       background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .hbar-pct {
+      text-align: right;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .past-memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .past-memo-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .past-memo-date {
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
-      margin-left: 6px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .past-memo-text {
+      font-size: 12px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      line-height: 1.5;
     }
 
     /* Buttons */
@@ -968,95 +976,110 @@
 
     <!-- Tab 2: ガイド・メンテ -->
     <main id="pane-guide" class="tab-pane">
-      <div class="section-label"><span>クイックリファレンス</span></div>
+      <div class="section-label"><span>隔週・定期メンテトラッカー</span></div>
 
-      <!-- Hair Guide -->
-      <article class="guide-card is-open">
-        <button type="button" class="guide-head">
-          <span>ヘアセット手順（6:4ドライ＆ワックス）</span>
-          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="guide-body">
-          <ul>
-            <li><strong>前髪が割れない乾かし方：</strong>前髪を全部下に下ろし、根元を左右にこすりながら20秒ほど乾かしてから6:4に分ける。</li>
-            <li><strong>夜〜朝の6:4ドライ：</strong>エルジューダ エマルジョン+ → 櫛で整え、サイドを押さえながら8割乾かし、最後に冷風で形を固定。</li>
-            <li><strong>休日ワックス手順：</strong>デューサー3番（またはザ・プロダクト）を枝豆1粒分ほど手のひらで透明になるまで伸ばし、後ろ→横→トップ→余りで前髪の毛先へ。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- Brow Guide + 14-day Counter -->
-      <article class="guide-card is-open">
-        <button type="button" class="guide-head">
-          <span>平行眉の黄金比＆隔週メンテ</span>
-          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="guide-body">
-          <ul>
-            <li><strong>眉頭：</strong>小鼻のふくらみ〜目頭の真上（左右の間は指2本分）。</li>
-            <li><strong>眉山：</strong>黒目の外側のフチ真上（尖らせず眉頭とほぼ同じ高さ）。</li>
-            <li><strong>眉尻：</strong>小鼻の外側と目尻の延長線上（眉頭より下げない）。</li>
-            <li><strong>整え方：</strong>上のラインは剃らず、眉間や下側の産毛のみ処理。長さはコーム付きハサミで下からすくって毛先だけカット。</li>
-          </ul>
-          <div class="maint-status">
-            <div>
-              <div style="font-size:12px;font-weight:700;color:var(--ink);">14日サイクル</div>
-              <div id="maint-last" style="font-size:11px;color:var(--muted);">最終実施：未記録</div>
-              <div id="maint-next" class="maint-badge">次回予定：未設定</div>
-            </div>
-            <button type="button" id="btn-maint-reset" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;">今日実施した</button>
+      <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="maint-status" style="margin-top:0;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink);">平行眉メンテ（Groom! マユハサミ）</div>
+            <div id="maint-brow-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
+            <div id="maint-brow-next" class="maint-badge">次回目安（14日後）：未設定</div>
           </div>
+          <button type="button" id="btn-maint-brow" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
+        </div>
+
+        <div class="maint-status" style="margin-top:0;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink);">カット・ツーブロック調整</div>
+            <div id="maint-cut-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
+            <div id="maint-cut-next" class="maint-badge">次回目安（30日後）：未設定</div>
+          </div>
+          <button type="button" id="btn-maint-cut" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
+        </div>
+      </section>
+
+      <div class="section-label"><span>クイックガイド</span></div>
+
+      <!-- 6:4 Dry Guide -->
+      <article class="guide-card is-open">
+        <button type="button" class="guide-head">
+          <span>6:4ドライ手順</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li><strong>根元リセット：</strong>タオルドライ後、前髪を下に下ろして根元を左右にこすりながら乾かす（割れ防止）。</li>
+            <li><strong>7割で6:4分け：</strong>全体が7割ほど乾いたら櫛で6:4に分ける。</li>
+            <li><strong>8割乾燥＆冷風固定：</strong>サイドの膨らみを手で押さえながら8割まで乾かし、最後に冷風を数秒当てて形を固定する。</li>
+          </ul>
         </div>
       </article>
 
-      <!-- Cold Shower / Puffiness Guide -->
+      <!-- Deuxer 3 Guide -->
       <article class="guide-card">
         <button type="button" class="guide-head">
-          <span>朝のむくみケア＆冷水切り替えポイント</span>
+          <span>デューサー3番の使い方</span>
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="guide-body">
           <ul>
-            <li><strong>摩擦NG：</strong>ゴシゴシ擦らず、乳液やジェルの滑りを確保して「乗せて軽く流す」程度にとどめる。</li>
-            <li><strong>順番：</strong>鎖骨のくぼみ（各10秒）→ 耳の付け根（15秒）→ 咬筋ほぐし（20秒）。</li>
-            <li><strong>冷水仕上げ：</strong>温シャワーの後、最後の15〜30秒だけ少し冷たい水で顔・首筋を引き締め、タオルで押さえ拭き後すぐ保湿する。</li>
+            <li><strong>適量：</strong>枝豆1〜1.5粒分を手のひらに取り、指の間まで完全に透明になるまでよく伸ばす。</li>
+            <li><strong>塗布順：</strong>後ろ・サイド → トップの順に揉み込むようになじませる。</li>
+            <li><strong>前髪：</strong>ベタつき防止のため、最後に手に残った分だけを毛先中心につまんで整える。</li>
           </ul>
         </div>
       </article>
 
-      <!-- Recovery Phase Card -->
-      <article class="guide-card is-open">
+      <!-- Morning Puffiness Guide -->
+      <article class="guide-card">
         <button type="button" class="guide-head">
-          <span>コンディション復帰フェーズメモ</span>
+          <span>朝3分むくみ抜き＆冷水仕上げ</span>
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="guide-body">
-          <div>左足の回復状況に合わせて現在の段階を選択（自動保存）：</div>
-          <div class="phase-grid">
-            <button type="button" class="phase-btn" data-phase="1">Phase 1</button>
-            <button type="button" class="phase-btn" data-phase="2">Phase 2</button>
-            <button type="button" class="phase-btn" data-phase="3">Phase 3</button>
-          </div>
-          <div id="phase-desc" class="phase-desc"></div>
+          <ul>
+            <li><strong>鎖骨→耳周り：</strong>鎖骨のくぼみを内から外へ各10秒、耳の付け根を小さく回して15秒（摩擦NG、軽く触れる程度）。</li>
+            <li><strong>眉間リリース：</strong>眉上を軽く押さえ、おでこにシワを寄せずに目を大きく開く→脱力（5〜8回）。</li>
+            <li><strong>咬筋ほぐし→冷水：</strong>口を半開きにして頬の奥を円を描くように各20秒ゆるめ、最後に冷水15〜30秒で引き締める。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Icon Cache Check Guide -->
+      <article class="guide-card">
+        <button type="button" class="guide-head">
+          <span>アイコン反映チェック（キャッシュ更新メモ）</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li><strong>ファイル名確認：</strong>GitHub上で小文字の <code>icon.png</code> になっているか確認（<code>.jpg</code> の場合は <code>&lt;head&gt;</code> 内を <code>icon.jpg</code> に変更）。</li>
+            <li><strong>再追加手順：</strong>古いホーム画面アイコンを削除 → SafariでURLを開いて再読み込み → 共有から「ホーム画面に追加」。</li>
+            <li><strong>強キャッシュ回避：</strong>画像を変更した際は <code>?v=3</code> の数字を <code>?v=4</code> へ上げ、URL末尾に <code>?v=4</code> を付けて開くと確実に更新されます。</li>
+          </ul>
         </div>
       </article>
     </main>
 
     <!-- Tab 3: メモ・履歴 -->
     <main id="pane-log" class="tab-pane">
-      <div class="section-label"><span>日別メモ</span></div>
+      <div class="section-label"><span>今日のコンディションメモ</span></div>
       <section class="card">
         <div class="memo-header">
           <span id="memo-date-label" style="font-size:12px;font-weight:600;color:var(--ink-sub);">--</span>
           <span id="memo-saved" class="saved-badge">自動保存</span>
         </div>
-        <textarea id="daily-memo" class="memo-area" placeholder="睡眠時間、朝のコンディション、左足の違和感、気づきなど"></textarea>
+        <textarea id="daily-memo" class="memo-area" placeholder="肌・髪・睡眠・体調・左足の状態など（入力と同時に自動保存）"></textarea>
       </section>
 
-      <div class="section-label"><span>直近14日間の記録</span></div>
+      <div class="section-label"><span>直近7日間の達成率</span></div>
       <section class="card">
-        <div id="heat-strip" class="heat-strip"></div>
-        <div id="log-list" class="log-list"></div>
+        <div id="history-bars" class="history-bars"></div>
+      </section>
+
+      <div class="section-label"><span>過去のメモ一覧</span></div>
+      <section class="card">
+        <div id="past-memo-list" class="past-memo-list"></div>
       </section>
 
       <div class="section-label"><span>データ管理</span></div>
@@ -1102,7 +1125,7 @@
         { id: 'tl1', time: '07:00', min: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', block: 'morning' },
         { id: 'tl2', time: '13:00', min: 13 * 60, title: '昼チェック', desc: '固定昼食・サプリ・水分', block: 'day' },
         { id: 'tl3', time: '21:00', min: 21 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', block: 'night' },
-        { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝準備', desc: '照明オフ・睡眠最優先', block: 'night' }
+        { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝目標', desc: '22:00画面切替・リラックス', block: 'night' }
       ];
 
       const BLOCKS = [
@@ -1111,16 +1134,19 @@
           title: '朝ブロック',
           sub: '目安 07:00 | 04:00〜11:00',
           items: [
-            { id: 'm1', title: 'コップ1杯の水＋朝日（30秒）', detail: '起床直後に循環をオン' },
-            { id: 'm2', title: '朝30秒プロテイン＋食物繊維・ロディオラ', detail: '固定の朝栄養' },
-            { id: 'm3', title: '洗顔・保湿・UV・リップ', detail: 'キュレル泡→白潤プレミアム→キュレル乳液→スキンアクアUV→ニベアメンリップ' },
-            { id: 'm4', title: 'むくみ抜きケア＋冷水仕上げ', detail: '鎖骨・耳周り・咬筋ほぐし（3〜5分）→最後に冷水15〜30秒' },
+            { id: 'm1', title: 'コップ1杯の水＋朝日・栄養補給', detail: 'ソイプロテイン・食物繊維・ロディオラ' },
+            { id: 'm2', title: 'むくみ抜き3分＆冷水仕上げ', detail: '鎖骨・耳周り・咬筋ほぐし→15〜30秒冷水' },
+            { id: 'm3', title: '洗顔・保湿', detail: 'キュレル泡洗顔→白潤プレミアム化粧水→キュレル乳液' },
+            { id: 'm4', title: '保護ケア', detail: 'スキンアクアUVジェル・ニベアメンリップ' },
             {
               id: 'm5',
-              title: '6:4ヘアセット',
+              title: {
+                weekday: '時短ヘア整え',
+                weekend: 'ヘアセット'
+              },
               detail: {
-                weekday: 'エルジューダ エマルジョン+と櫛で時短整え',
-                weekend: 'デューサー3番（またはザ・プロダクト）少量で自然な束感'
+                weekday: 'エルジューダ エマルジョン+と櫛で6:4に整える',
+                weekend: '6:4ドライ＋デューサー3番 枝豆1〜1.5粒でセット'
               }
             }
           ]
@@ -1130,10 +1156,10 @@
           title: '昼ブロック',
           sub: '目安 13:00 | 11:00〜17:00',
           items: [
-            { id: 'd1', title: '固定昼食（高たんぱく・高食物繊維）', detail: '鶏むね・卵・豆腐/納豆・野菜・海藻を意識' },
-            { id: 'd2', title: '食後サプリ', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
-            { id: 'd3', title: '水分補給・姿勢リセット', detail: 'こまめに水分を取り肩と顎の力を抜く' },
-            { id: 'd4', title: '外出・活動時の汗＆UV対策', detail: '運動復帰フェーズと体調を確認' }
+            { id: 'd1', title: '昼食バランス', detail: '鶏むね・卵・魚・冷凍野菜・海藻を意識' },
+            { id: 'd2', title: '昼サプリ摂取', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
+            { id: 'd3', title: '水分補給チェック', detail: '乾燥・むくみ対策でこまめに飲む' },
+            { id: 'd4', title: '姿勢リセット＆屋外対策', detail: '汗・UVケア確認' }
           ]
         },
         {
@@ -1141,26 +1167,13 @@
           title: '夜ブロック',
           sub: '目安 21:00 | 17:00〜04:00',
           items: [
-            { id: 'n1', title: '固定夕食', detail: '魚（サバ缶・鮭）や鶏むね＋冷凍ブロッコリー/ほうれん草・わかめ汁' },
-            {
-              id: 'n2',
-              title: '洗顔・保湿（風呂上がりすぐ）',
-              detail: {
-                weekday: 'キュレル泡洗顔→白潤プレミアム→キュレル乳液→リップ',
-                weekend: 'ぬるま湯1分予洗い→洗顔。白潤プレミアム→キュレル乳液→リップ'
-              }
-            },
-            { id: 'n3', title: '6:4ドライ（8割乾燥）', detail: 'タオル押さえ拭き→エルジューダ エマルジョン+→櫛で6:4分け・サイド押さえ・8割乾かして冷風固定' },
-            { id: 'n4', title: 'アシュワガンダ＆就寝準備', detail: '22:00画面切替→22:30前に消灯' }
+            { id: 'n1', title: '入浴・洗顔', detail: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡' },
+            { id: 'n2', title: '風呂上がり即保湿', detail: '白潤プレミアム→キュレル乳液→リップ' },
+            { id: 'n3', title: '夜のヘアケア＆8割ドライ', detail: 'エルジューダ＋櫛で6:4に分けサイド押さえ→冷風固定' },
+            { id: 'n4', title: 'リカバリー＆就寝準備', detail: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝' }
           ]
         }
       ];
-
-      const PHASE_TEXT = {
-        1: 'Phase 1（回復・保護優先）：左足への強い衝撃は避け、生活リズム・睡眠・栄養・上半身/体幹ケアを安定させる段階。',
-        2: 'Phase 2（段階的負荷）：違和感がない範囲で軽めのジョグや基礎動作から再開。翌朝の張りが出ないか確認する段階。',
-        3: 'Phase 3（通常復帰）：運動強度を段階的に戻しつつ、入浴後の保湿・睡眠・クールダウンを継続する段階。'
-      };
 
       const TOTAL_ITEMS = BLOCKS.reduce((acc, b) => acc + b.items.length, 0);
 
@@ -1212,8 +1225,8 @@
       function defaultState() {
         return {
           theme: 'light',
-          maintLastDate: null,
-          phase: 1,
+          maintBrowDate: null,
+          maintCutDate: null,
           days: {} // { 'YYYY-MM-DD': { mode: 'weekday'|'weekend', checks: {}, memo: '' } }
         };
       }
@@ -1254,9 +1267,9 @@
       function applyTheme() {
         const isDark = state.theme === 'dark';
         document.documentElement.setAttribute('data-theme', state.theme);
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        const metaTheme = document.getElementById('themeColorMeta');
         if (metaTheme) {
-          metaTheme.setAttribute('content', isDark ? '#0f172a' : '#f8fafc');
+          metaTheme.setAttribute('content', isDark ? '#0f172a' : '#f1f5f9');
         }
         const icon = document.getElementById('theme-icon');
         if (isDark) {
@@ -1405,6 +1418,7 @@
 
           block.items.forEach(item => {
             const checked = !!rec.checks[item.id];
+            const title = typeof item.title === 'object' ? item.title[rec.mode] : item.title;
             const detail = typeof item.detail === 'object' ? item.detail[rec.mode] : item.detail;
             const row = document.createElement('label');
             row.className = 'check-row';
@@ -1416,12 +1430,13 @@
                 </svg>
               </div>
               <div class="check-text">
-                <div class="check-title">${item.title}</div>
+                <div class="check-title">${title}</div>
                 <div class="check-detail">${detail}</div>
               </div>
             `;
-            row.querySelector('input').addEventListener('change', (e) => {
-              rec.checks[item.id] = e.target.checked;
+            const checkbox = row.querySelector('input');
+            checkbox.addEventListener('change', () => {
+              rec.checks[item.id] = checkbox.checked;
               saveState();
               renderRoutines();
               renderClockAndTimeline();
@@ -1435,47 +1450,47 @@
           container.appendChild(el);
         });
 
-        const pct = Math.round((totalDone / TOTAL_ITEMS) * 100);
+        const pct = TOTAL_ITEMS > 0 ? Math.round((totalDone / TOTAL_ITEMS) * 100) : 0;
         document.getElementById('overall-pct').textContent = pct;
         document.getElementById('overall-done').textContent = totalDone;
         document.getElementById('overall-total').textContent = TOTAL_ITEMS;
         document.getElementById('overall-bar').style.width = `${pct}%`;
       }
 
-      document.querySelectorAll('.seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = getDayRecord();
-          rec.mode = btn.dataset.mode;
-          saveState();
-          renderRoutines();
-          renderHistory();
-        });
-      });
-
+      // テーマ切替
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         applyTheme();
       });
 
-      // Tab 2: Guide accordions
-      document.querySelectorAll('.guide-head').forEach(btn => {
+      // 平日・休日モード切替
+      document.querySelectorAll('.seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          btn.closest('.guide-card').classList.toggle('is-open');
+          getDayRecord().mode = btn.dataset.mode;
+          saveState();
+          renderRoutines();
         });
       });
 
-      function renderMaint() {
-        const lastEl = document.getElementById('maint-last');
-        const nextEl = document.getElementById('maint-next');
-        if (!state.maintLastDate) {
+      // クイックガイドのアコーディオン開閉
+      document.querySelectorAll('.guide-head').forEach(head => {
+        head.addEventListener('click', () => {
+          head.closest('.guide-card').classList.toggle('is-open');
+        });
+      });
+
+      function renderMaintItem(dateStr, cycleDays, lastId, nextId) {
+        const lastEl = document.getElementById(lastId);
+        const nextEl = document.getElementById(nextId);
+        if (!dateStr) {
           lastEl.textContent = '最終実施：未記録';
-          nextEl.textContent = '次回予定：未設定';
+          nextEl.textContent = `次回目安（${cycleDays}日後）：未設定`;
           nextEl.className = 'maint-badge';
           return;
         }
-        const [y, m, d] = state.maintLastDate.split('-').map(Number);
-        const nextDt = new Date(y, m - 1, d + 14);
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const nextDt = new Date(y, m - 1, d + cycleDays);
         const today = new Date();
         const todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const diffDays = Math.ceil((nextDt.getTime() - todayZero.getTime()) / 86400000);
@@ -1483,34 +1498,31 @@
         lastEl.textContent = `最終実施：${y}/${m}/${d}`;
         const nextStr = `${nextDt.getFullYear()}/${nextDt.getMonth() + 1}/${nextDt.getDate()}`;
         if (diffDays <= 0) {
-          nextEl.textContent = `次回予定：${nextStr}（実施目安）`;
+          nextEl.textContent = `次回目安：${nextStr}（実施タイミング）`;
           nextEl.className = 'maint-badge is-due';
         } else {
-          nextEl.textContent = `次回予定：${nextStr}（あと${diffDays}日）`;
+          nextEl.textContent = `次回目安：${nextStr}（あと${diffDays}日）`;
           nextEl.className = 'maint-badge';
         }
       }
 
-      document.getElementById('btn-maint-reset').addEventListener('click', () => {
-        state.maintLastDate = getTodayKey();
-        saveState();
-        renderMaint();
-        showToast('14日サイクルをリセットしました');
-      });
-
-      function renderPhase() {
-        document.querySelectorAll('.phase-btn').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.phase) === Number(state.phase));
-        });
-        document.getElementById('phase-desc').textContent = PHASE_TEXT[state.phase] || PHASE_TEXT[1];
+      function renderMaint() {
+        renderMaintItem(state.maintBrowDate, 14, 'maint-brow-last', 'maint-brow-next');
+        renderMaintItem(state.maintCutDate, 30, 'maint-cut-last', 'maint-cut-next');
       }
 
-      document.querySelectorAll('.phase-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.phase = Number(btn.dataset.phase);
-          saveState();
-          renderPhase();
-        });
+      document.getElementById('btn-maint-brow').addEventListener('click', () => {
+        state.maintBrowDate = getTodayKey();
+        saveState();
+        renderMaint();
+        showToast('平行眉メンテを記録しました');
+      });
+
+      document.getElementById('btn-maint-cut').addEventListener('click', () => {
+        state.maintCutDate = getTodayKey();
+        saveState();
+        renderMaint();
+        showToast('カット・調整を記録しました');
       });
 
       // Tab 3: Memo & History
@@ -1530,50 +1542,61 @@
         clearTimeout(memoSaveTimer);
         memoSaveTimer = setTimeout(() => {
           savedBadge.textContent = '保存済み';
+          renderHistory();
         }, 350);
       });
 
       function renderHistory() {
-        const strip = document.getElementById('heat-strip');
-        const list = document.getElementById('log-list');
-        strip.innerHTML = '';
-        list.innerHTML = '';
+        const barsEl = document.getElementById('history-bars');
+        const memoListEl = document.getElementById('past-memo-list');
+        barsEl.innerHTML = '';
+        memoListEl.innerHTML = '';
 
-        const rows = [];
-        for (let i = 13; i >= 0; i--) {
+        const daysJp = ['日', '月', '火', '水', '木', '金', '土'];
+
+        // 直近7日間の達成率バー
+        for (let i = 0; i < 7; i++) {
           const d = new Date();
           d.setDate(d.getDate() - i);
           const key = getTodayKey(-i);
           const rec = state.days[key];
           const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
           const pct = Math.round((done / TOTAL_ITEMS) * 100);
-          const modeLabel = rec ? (rec.mode === 'weekend' ? '休日' : '平日') : (isWeekendDay(d) ? '休日' : '平日');
+          const label = i === 0 ? '今日' : `${d.getMonth() + 1}/${d.getDate()}(${daysJp[d.getDay()]})`;
 
-          let lv = '';
-          if (pct >= 100) lv = 'lv3';
-          else if (pct >= 50) lv = 'lv2';
-          else if (pct > 0) lv = 'lv1';
-
-          const cell = document.createElement('div');
-          cell.className = `hm-cell ${lv} ${i === 0 ? 'is-today' : ''}`;
-          cell.innerHTML = `<span style="font-weight:700;">${d.getDate()}</span><span style="font-size:9px;opacity:0.85;">${pct}%</span>`;
-          strip.appendChild(cell);
-
-          rows.unshift({ key, dateStr: `${d.getMonth() + 1}/${d.getDate()}`, pct, done, modeLabel });
+          const row = document.createElement('div');
+          row.className = 'hbar-row';
+          row.innerHTML = `
+            <span class="hbar-date">${label}</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
+            <span class="hbar-pct">${pct}%</span>
+          `;
+          barsEl.appendChild(row);
         }
 
-        rows.forEach(r => {
-          const item = document.createElement('div');
-          item.className = 'log-item';
-          item.innerHTML = `
-            <div>
-              <strong>${r.dateStr}</strong>
-              <span class="tag">${r.modeLabel}</span>
-            </div>
-            <div>${r.done} / ${TOTAL_ITEMS}（<strong>${r.pct}%</strong>）</div>
-          `;
-          list.appendChild(item);
-        });
+        // 過去のメモ一覧（新しい順）
+        const memoKeys = Object.keys(state.days)
+          .filter(k => state.days[k] && (state.days[k].memo || '').trim() !== '')
+          .sort((a, b) => b.localeCompare(a))
+          .slice(0, 14);
+
+        if (memoKeys.length === 0) {
+          memoListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">まだメモはありません</div>';
+        } else {
+          memoKeys.forEach(k => {
+            const item = document.createElement('div');
+            item.className = 'past-memo-item';
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'past-memo-date';
+            dateDiv.textContent = k;
+            const textDiv = document.createElement('div');
+            textDiv.className = 'past-memo-text';
+            textDiv.textContent = state.days[k].memo.trim();
+            item.appendChild(dateDiv);
+            item.appendChild(textDiv);
+            memoListEl.appendChild(item);
+          });
+        }
       }
 
       // Export / Import / Reset Today
@@ -1645,7 +1668,6 @@
         renderClockAndTimeline();
         renderRoutines();
         renderMaint();
-        renderPhase();
         renderMemo();
         renderHistory();
       }
