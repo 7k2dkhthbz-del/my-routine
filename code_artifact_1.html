@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="コンディショニング">
+  <title>コンディショニング</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --ink: #0f172a;
+      --ink-sub: #475569;
+      --muted: #94a3b8;
+      --line: #e2e8f0;
+      --accent: #1e293b;
+      --accent-ink: #ffffff;
+      --now-bg: #f1f5f9;
+      --now-border: #334155;
+      --danger: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-sub: #1e293b;
+      --ink: #f8fafc;
+      --ink-sub: #cbd5e1;
+      --muted: #64748b;
+      --line: #1f2937;
+      --accent: #e2e8f0;
+      --accent-ink: #0f172a;
+      --now-bg: #1e293b;
+      --now-border: #94a3b8;
+      --danger: #f87171;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-meta {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ink-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-time {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .status-slot {
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .btn-jump {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-jump:active {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+
+    /* Timeline Guide */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin: 0 0 8px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timeline-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .timeline-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .timeline-card {
+      flex: 0 0 132px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      color: var(--ink);
+    }
+
+    .timeline-card.is-nearest {
+      background: var(--now-bg);
+      border: 1.5px solid var(--now-border);
+    }
+
+    .tl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .tl-time {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tl-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tl-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .tl-desc {
+      font-size: 10px;
+      color: var(--ink-sub);
+      line-height: 1.35;
+    }
+
+    /* Card & Progress */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .progress-pct {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-pct span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .progress-count {
+      font-size: 12px;
+      color: var(--ink-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Mode Toggle */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-sub);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Routine Accordion Blocks */
+    .routine-block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, background-color 0.2s;
+      scroll-margin-top: 14px;
+    }
+
+    .routine-block.is-now {
+      border: 1.5px solid var(--now-border);
+      background: var(--now-bg);
+    }
+
+    .block-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .block-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .now-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      letter-spacing: 0.04em;
+    }
+
+    .block-sub {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .block-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .block-stat {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .routine-block.is-open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .block-body {
+      display: none;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .routine-block.is-open .block-body {
+      display: block;
+    }
+
+    /* Check Items */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .check-row:last-child {
+      border-bottom: none;
+    }
+
+    .check-row input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.15s;
+      background: var(--surface);
+    }
+
+    .check-box svg {
+      width: 13px;
+      height: 13px;
+      color: var(--accent-ink);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.15s;
+    }
+
+    .check-row input:checked + .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-row input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .check-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: color 0.15s;
+    }
+
+    .check-detail {
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .check-row input:checked ~ .check-content .check-title,
+    .check-row input:checked ~ .check-content .check-detail {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--line);
+      background: var(--surface);
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    /* Quick Guides */
+    .guide-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .guide-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-body {
+      display: none;
+      padding: 0 15px 14px;
+      font-size: 12px;
+      color: var(--ink-sub);
+      line-height: 1.65;
+      border-top: 1px solid var(--line);
+      padding-top: 11px;
+    }
+
+    .guide-item.is-open .guide-body {
+      display: block;
+    }
+
+    .guide-item.is-open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .guide-body ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .guide-body li {
+      margin-bottom: 4px;
+    }
+
+    /* Maintenance */
+    .maint-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .maint-meta {
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+    }
+
+    .maint-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      margin-top: 6px;
+    }
+
+    .maint-badge.is-due {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* Memo */
+    .memo-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .memo-textarea:focus {
+      border-color: var(--now-border);
+    }
+
+    /* Heatmap */
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-sub);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .hm-cell.lv1 { background: #cbd5e1; color: #0f172a; border-color: transparent; }
+    .hm-cell.lv2 { background: #64748b; color: #ffffff; border-color: transparent; }
+    .hm-cell.lv3 { background: #1e293b; color: #ffffff; border-color: transparent; }
+    [data-theme="dark"] .hm-cell.lv1 { background: #334155; color: #e2e8f0; }
+    [data-theme="dark"] .hm-cell.lv2 { background: #64748b; color: #0f172a; }
+    [data-theme="dark"] .hm-cell.lv3 { background: #e2e8f0; color: #0f172a; }
+
+    .hm-cell.is-today {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    /* Tabs */
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 60px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 70;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">保存しました</div>
+
+  <div id="modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-title" class="modal-title">確認</h3>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn" style="padding:8px 14px;">キャンセル</button>
+        <button type="button" id="modal-ok" class="btn btn-primary" style="padding:8px 14px;">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header-title">コンディショニング</h1>
+        <p id="header-date" class="header-meta">----年--月--日 (-)</p>
+      </div>
+      <div class="header-actions">
+        <div class="pill" title="連続記録">
+          <span>連続</span>
+          <span id="streak-count">0</span><span>日</span>
+        </div>
+        <button type="button" id="btn-theme" class="icon-btn" aria-label="テーマ切替" title="ライト/ダーク切替">
+          <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: 今日 -->
+    <main id="pane-today" class="tab-pane active">
+      <!-- Real-time Status Banner -->
+      <section class="status-banner">
+        <div>
+          <div id="live-clock" class="status-time">--:--</div>
+          <div id="live-slot-label" class="status-slot">現在の時間帯：--</div>
+        </div>
+        <button type="button" id="btn-jump-now" class="btn-jump">今の時間帯へ移動</button>
+      </section>
+
+      <!-- Timeline Guide -->
+      <div class="section-label">
+        <span>時間割ガイド（タップで移動）</span>
+      </div>
+      <div id="timeline-scroll" class="timeline-scroll"></div>
+
+      <!-- Overall Progress & Mode Toggle -->
+      <section class="card">
+        <div class="progress-head">
+          <div class="progress-pct"><span id="overall-pct" style="font-size:22px;font-weight:700;color:var(--ink);margin:0;">0</span><span>%</span></div>
+          <div class="progress-count"><span id="overall-done">0</span> / <span id="overall-total">0</span> 項目完了</div>
+        </div>
+        <div class="bar-track">
+          <div id="overall-bar" class="bar-fill"></div>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-btn" data-mode="weekday">平日（時短・ミルク＋櫛）</button>
+          <button type="button" class="mode-btn" data-mode="holiday">休日（ワックス手順）</button>
+        </div>
+      </section>
+
+      <!-- Routine Blocks -->
+      <div id="routine-container"></div>
+
+      <!-- Actions -->
+      <div class="btn-row">
+        <button type="button" id="btn-clear-today" class="btn">チェック全解除</button>
+        <button type="button" id="btn-expand-all" class="btn">すべて開閉</button>
+      </div>
+    </main>
+
+    <!-- TAB 2: ガイド・メンテ -->
+    <main id="pane-guide" class="tab-pane">
+      <div class="section-label"><span>隔週メンテナンス（2週に1回）</span></div>
+      <section class="card">
+        <div class="maint-box">
+          <div>
+            <div style="font-size:14px;font-weight:700;">眉・輪郭メンテナンス</div>
+            <div id="maint-last" class="maint-meta">最終実施日：未記録</div>
+            <div id="maint-next" class="maint-badge">次回目安：未設定</div>
+          </div>
+          <button type="button" id="btn-maint-done" class="btn btn-primary" style="padding:10px 14px;white-space:nowrap;">今日実施した</button>
+        </div>
+      </section>
+
+      <div class="section-label" style="margin-top:16px;"><span>クイックガイド（タップで展開）</span></div>
+      <div id="guide-container"></div>
+    </main>
+
+    <!-- TAB 3: メモ・履歴 -->
+    <main id="pane-log" class="tab-pane">
+      <div class="section-label"><span>今日のフリーメモ（自動保存）</span></div>
+      <section class="card">
+        <div style="font-size:12px;color:var(--ink-sub);margin-bottom:8px;">体調・睡眠・気づきなどを軽く記録</div>
+        <textarea id="daily-memo" class="memo-textarea" placeholder="例：冷水のあと目がスッキリした、睡眠7時間、左足の張りなし など"></textarea>
+      </section>
+
+      <div class="section-label"><span>直近14日間の達成率</span></div>
+      <section class="card">
+        <div id="heatmap" class="heatmap"></div>
+      </section>
+
+      <div class="section-label"><span>データ管理</span></div>
+      <section class="card">
+        <button type="button" id="btn-reset-all" class="btn btn-danger" style="width:100%;">すべての記録を初期化</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>今日</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>ガイド・メンテ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>メモ・履歴</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'conditioning_app_v2';
+
+      // Timeline guide definitions
+      const TIMELINE_STEPS = [
+        { id: 'tl-morning', time: '07:00', targetMinutes: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', blockId: 'morning' },
+        { id: 'tl-day', time: '13:00', targetMinutes: 13 * 60, title: '昼チェック', desc: '固定昼食・サプリ・水分', blockId: 'day' },
+        { id: 'tl-night', time: '21:00', targetMinutes: 21 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', blockId: 'night' },
+        { id: 'tl-sleep', time: '22:30', targetMinutes: 22 * 60 + 30, title: '就寝目標', desc: 'アシュワガンダ・画面オフ', blockId: 'night' }
+      ];
+
+      // Routine blocks
+      const ROUTINE_BLOCKS = [
+        {
+          id: 'morning',
+          title: '朝ブロック',
+          sub: '目安 07:00｜04:00〜11:00',
+          items: [
+            { id: 'm1', title: '起床・水分', detail: 'コップ1杯の水＋朝日を浴びる' },
+            { id: 'm2', title: '栄養・ベース', detail: 'プロテイン（30秒）＋食物繊維＋ロディオラ' },
+            { id: 'm3', title: '洗顔・保湿・UV', detail: 'キュレル泡洗顔 → 白潤プレミアム → キュレル乳液 → スキンアクアUV → ニベアメンリップ' },
+            { id: 'm4', title: '顔コンディション（3分）', detail: '鎖骨・耳周り・咬筋ほぐし＋仕上げの冷水15〜30秒' },
+            {
+              id: 'm5',
+              title: 'ヘアセット',
+              detail: {
+                weekday: 'エルジューダ エマルジョン+（半〜1プッシュ）→ 櫛 → 根元左右こすり乾かし＆冷風固定で6:4',
+                holiday: 'エルジューダ（半プッシュ）→ 6:4ドライ後、デューサー3番を枝豆1〜1.5粒分、後ろ→横→トップ→余りで前髪'
+              }
+            }
+          ]
+        },
+        {
+          id: 'day',
+          title: '昼ブロック',
+          sub: '目安 13:00｜11:00〜17:00',
+          items: [
+            { id: 'd1', title: '昼食', detail: '固定メニュー（高タンパク・野菜・海藻）' },
+            { id: 'd2', title: '昼サプリ', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
+            { id: 'd3', title: '水分・姿勢リセット', detail: 'こまめな水分補給と肩・首の力み抜き' },
+            { id: 'd4', title: '活動対策', detail: '屋外時の汗拭き（押さえ拭き）・UVケア確認' }
+          ]
+        },
+        {
+          id: 'night',
+          title: '夜ブロック',
+          sub: '目安 21:00｜17:00〜04:00',
+          items: [
+            { id: 'n1', title: '夕食', detail: '固定メニュー（サバ缶/鮭・鶏むね・味噌汁など、遅い時間の塩分・高糖質控えめ）' },
+            { id: 'n2', title: '入浴・洗顔・保湿', detail: '38℃ぬるま湯で1分予洗い（ワックス使用日）→ 洗顔 → 白潤プレミアム → キュレル乳液' },
+            { id: 'n3', title: '夜ヘアケア', detail: 'エルジューダ エマルジョン+＋櫛で6:4に整え、サイドを押さえつつ8割乾かし' },
+            { id: 'n4', title: '就寝準備（22:30目標）', detail: 'アシュワガンダ・画面オフ・明日の準備' }
+          ]
+        }
+      ];
+
+      // Quick Guides
+      const QUICK_GUIDES = [
+        {
+          title: '1. 6:4ドライの2ステップ',
+          body: '<ul><li><strong>ステップ1：</strong>前髪をいったん全部下に下ろし、根元を左右にこすりながら20秒ほど乾かす（割れグセをリセット）。</li><li><strong>ステップ2：</strong>7〜8割乾いたら6:4に分け、最後に冷風を数秒当てて形を固定する。</li></ul>'
+        },
+        {
+          title: '2. デューサー3番の適量と手順',
+          body: '<ul><li><strong>適量：</strong>枝豆1〜1.5粒分。手のひらと指の間で白い色が消えて完全に透明になるまで伸ばす。</li><li><strong>順番：</strong>後ろ・内側（揉み込む） → 横（上から押さえる） → トップ（軽くなでる） → 最後に指先の余りだけで前髪の毛先を整える。</li></ul>'
+        },
+        {
+          title: '3. 朝3分むくみ・冷水ケア',
+          body: '<ul><li><strong>出口を開く：</strong>鎖骨のくぼみ（各10秒） → 耳の付け根をクルクル（15秒） → 首筋を軽く流す。</li><li><strong>輪郭ケア：</strong>口を半開きにして奥歯の噛み締め（咬筋）を20秒ほぐす。</li><li><strong>仕上げ：</strong>温シャワーの最後に15〜30秒だけ少し冷たい水で顔・首を引き締め、すぐ保湿する。</li></ul>'
+        },
+        {
+          title: '4. 隔週メンテナンス（2週に1回）',
+          body: '<ul><li><strong>平行眉の黄金比：</strong>眉頭＝小鼻〜目頭の真上 ／ 眉山＝黒目の外側 ／ 眉尻＝小鼻と目尻の延長線上（眉頭より下げない）。</li><li><strong>整え方：</strong>上のラインは剃らず、眉間や下の産毛など外側だけを電動シェーバーで処理。長さはコーム付きハサミで下からすくって毛先だけカット。</li></ul>'
+        }
+      ];
+
+      // Helpers
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatJpDate(date) {
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 (${days[date.getDay()]})`;
+      }
+
+      function formatClock(date) {
+        return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getCurrentSlotId(date) {
+        const h = date.getHours();
+        if (h >= 4 && h < 11) return 'morning';
+        if (h >= 11 && h < 17) return 'day';
+        return 'night';
+      }
+
+      function getSlotStatusText(slotId) {
+        if (slotId === 'morning') return '現在の時間帯：朝（04:00〜11:00）';
+        if (slotId === 'day') return '現在の時間帯：昼（11:00〜17:00）';
+        return '現在の時間帯：夜（17:00〜04:00）';
+      }
+
+      function getNearestTimelineId(date) {
+        const nowMin = date.getHours() * 60 + date.getMinutes();
+        let bestId = TIMELINE_STEPS[0].id;
+        let bestDiff = Infinity;
+        TIMELINE_STEPS.forEach(step => {
+          let diff = Math.abs(nowMin - step.targetMinutes);
+          if (diff > 720) diff = 1440 - diff; // wrap around midnight
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestId = step.id;
+          }
+        });
+        return bestId;
+      }
+
+      function getTotalItems() {
+        return ROUTINE_BLOCKS.reduce((sum, b) => sum + b.items.length, 0);
+      }
+
+      // State Management
+      function defaultState() {
+        return {
+          theme: 'light',
+          mode: 'weekday',
+          records: {}, // { 'YYYY-MM-DD': { checks: { m1: true }, memo: '' } }
+          maintLastDate: null
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return { ...defaultState(), ...JSON.parse(raw) };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      const openBlocks = { morning: false, day: false, night: false };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      function getTodayRecord() {
+        const key = getTodayKey();
+        if (!state.records[key]) {
+          state.records[key] = { checks: {}, memo: '' };
+        }
+        return state.records[key];
+      }
+
+      // Toast & Confirm Modal
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      let modalAction = null;
+      function openModal(title, desc, onOk) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        modalAction = onOk;
+        document.getElementById('modal').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal').classList.remove('open');
+        modalAction = null;
+      }
+
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-ok').addEventListener('click', () => {
+        if (modalAction) modalAction();
+        closeModal();
+      });
+
+      // Theme
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const icon = document.getElementById('theme-icon');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Streak calculation
+      function calcStreak() {
+        let streak = 0;
+        const total = getTotalItems();
+        const today = new Date();
+        for (let i = 0; i < 365; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const rec = state.records[key];
+          const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
+          if (i === 0) {
+            if (done > 0) streak++;
+          } else {
+            if (done >= Math.ceil(total * 0.5)) streak++;
+            else break;
+          }
+        }
+        return streak;
+      }
+
+      // Render Clock & Timeline
+      function renderTimeStatus() {
+        const now = new Date();
+        const slotId = getCurrentSlotId(now);
+        const nearestTl = getNearestTimelineId(now);
+
+        document.getElementById('header-date').textContent = formatJpDate(now);
+        document.getElementById('live-clock').textContent = formatClock(now);
+        document.getElementById('live-slot-label').textContent = getSlotStatusText(slotId);
+        document.getElementById('streak-count').textContent = calcStreak();
+
+        const tlWrap = document.getElementById('timeline-scroll');
+        tlWrap.innerHTML = '';
+        TIMELINE_STEPS.forEach(step => {
+          const isNearest = step.id === nearestTl;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `timeline-card ${isNearest ? 'is-nearest' : ''}`;
+          btn.innerHTML = `
+            <div class="tl-top">
+              <span class="tl-time">${step.time}</span>
+              ${isNearest ? '<span class="tl-badge">NOW</span>' : ''}
+            </div>
+            <div class="tl-title">${step.title}</div>
+            <div class="tl-desc">${step.desc}</div>
+          `;
+          btn.addEventListener('click', () => jumpToBlock(step.blockId));
+          tlWrap.appendChild(btn);
+        });
+      }
+
+      function jumpToBlock(blockId) {
+        openBlocks[blockId] = true;
+        renderRoutines();
+        const el = document.getElementById(`block-${blockId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      document.getElementById('btn-jump-now').addEventListener('click', () => {
+        const slotId = getCurrentSlotId(new Date());
+        jumpToBlock(slotId);
+      });
+
+      // Render Routines
+      function renderRoutines() {
+        const nowSlot = getCurrentSlotId(new Date());
+        const rec = getTodayRecord();
+        const container = document.getElementById('routine-container');
+        container.innerHTML = '';
+
+        // Mode toggle UI
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        });
+
+        let totalDone = 0;
+        const totalItems = getTotalItems();
+
+        ROUTINE_BLOCKS.forEach(block => {
+          const isNow = block.id === nowSlot;
+          const isOpen = !!openBlocks[block.id];
+          const blockDone = block.items.filter(it => rec.checks[it.id]).length;
+          totalDone += blockDone;
+
+          const section = document.createElement('section');
+          section.id = `block-${block.id}`;
+          section.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
+
+          const headerBtn = document.createElement('button');
+          headerBtn.type = 'button';
+          headerBtn.className = 'block-header';
+          headerBtn.innerHTML = `
+            <div>
+              <div class="block-title-row">
+                <span class="block-title">${block.title}</span>
+                ${isNow ? '<span class="now-badge">NOW</span>' : ''}
+              </div>
+              <div class="block-sub">${block.sub}</div>
+            </div>
+            <div class="block-right">
+              <span class="block-stat">${blockDone} / ${block.items.length}</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+          `;
+          headerBtn.addEventListener('click', () => {
+            openBlocks[block.id] = !openBlocks[block.id];
+            renderRoutines();
+          });
+
+          const bodyDiv = document.createElement('div');
+          bodyDiv.className = 'block-body';
+
+          block.items.forEach(item => {
+            const checked = !!rec.checks[item.id];
+            const detailText = typeof item.detail === 'object' ? item.detail[state.mode] : item.detail;
+            const row = document.createElement('label');
+            row.className = 'check-row';
+            row.innerHTML = `
+              <input type="checkbox" ${checked ? 'checked' : ''}>
+              <div class="check-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="check-content">
+                <div class="check-title">${item.title}</div>
+                <div class="check-detail">${detailText}</div>
+              </div>
+            `;
+            row.querySelector('input').addEventListener('change', (e) => {
+              rec.checks[item.id] = e.target.checked;
+              saveState();
+              renderRoutines();
+              renderTimeStatus();
+              renderHeatmap();
+            });
+            bodyDiv.appendChild(row);
+          });
+
+          section.appendChild(headerBtn);
+          section.appendChild(bodyDiv);
+          container.appendChild(section);
+        });
+
+        const pct = totalItems === 0 ? 0 : Math.round((totalDone / totalItems) * 100);
+        document.getElementById('overall-pct').textContent = pct;
+        document.getElementById('overall-done').textContent = totalDone;
+        document.getElementById('overall-total').textContent = totalItems;
+        document.getElementById('overall-bar').style.width = `${pct}%`;
+      }
+
+      // Mode switch listeners
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          saveState();
+          renderRoutines();
+        });
+      });
+
+      document.getElementById('btn-clear-today').addEventListener('click', () => {
+        openModal('チェック全解除', '今日のチェックをすべて解除しますか？', () => {
+          const rec = getTodayRecord();
+          rec.checks = {};
+          saveState();
+          renderRoutines();
+          renderTimeStatus();
+          renderHeatmap();
+          showToast('チェックを解除しました');
+        });
+      });
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        const allOpen = openBlocks.morning && openBlocks.day && openBlocks.night;
+        openBlocks.morning = !allOpen;
+        openBlocks.day = !allOpen;
+        openBlocks.night = !allOpen;
+        renderRoutines();
+      });
+
+      // Render Quick Guides & Maintenance
+      function renderGuides() {
+        const wrap = document.getElementById('guide-container');
+        wrap.innerHTML = '';
+        QUICK_GUIDES.forEach((g) => {
+          const item = document.createElement('div');
+          item.className = 'guide-item';
+          item.innerHTML = `
+            <button type="button" class="guide-btn">
+              <span>${g.title}</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="guide-body">${g.body}</div>
+          `;
+          item.querySelector('.guide-btn').addEventListener('click', () => {
+            item.classList.toggle('is-open');
+          });
+          wrap.appendChild(item);
+        });
+      }
+
+      function renderMaint() {
+        const lastEl = document.getElementById('maint-last');
+        const nextEl = document.getElementById('maint-next');
+        if (!state.maintLastDate) {
+          lastEl.textContent = '最終実施日：未記録';
+          nextEl.textContent = '次回目安：未設定';
+          nextEl.className = 'maint-badge';
+          return;
+        }
+        const [y, m, d] = state.maintLastDate.split('-').map(Number);
+        const lastDt = new Date(y, m - 1, d);
+        const nextDt = new Date(y, m - 1, d + 14);
+        const today = new Date();
+        const todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const diffDays = Math.ceil((nextDt.getTime() - todayZero.getTime()) / 86400000);
+
+        lastEl.textContent = `最終実施日：${y}年${m}月${d}日`;
+        const nextStr = `${nextDt.getFullYear()}/${nextDt.getMonth() + 1}/${nextDt.getDate()}`;
+        if (diffDays <= 0) {
+          nextEl.textContent = `次回目安：${nextStr}（実施タイミング）`;
+          nextEl.className = 'maint-badge is-due';
+        } else {
+          nextEl.textContent = `次回目安：${nextStr}（あと${diffDays}日）`;
+          nextEl.className = 'maint-badge';
+        }
+      }
+
+      document.getElementById('btn-maint-done').addEventListener('click', () => {
+        state.maintLastDate = getTodayKey();
+        saveState();
+        renderMaint();
+        showToast('隔週メンテを記録しました');
+      });
+
+      // Memo & Heatmap
+      const memoEl = document.getElementById('daily-memo');
+      function renderMemo() {
+        memoEl.value = getTodayRecord().memo || '';
+      }
+
+      memoEl.addEventListener('input', () => {
+        getTodayRecord().memo = memoEl.value;
+        saveState();
+      });
+
+      function renderHeatmap() {
+        const grid = document.getElementById('heatmap');
+        grid.innerHTML = '';
+        const total = getTotalItems();
+        const today = new Date();
+
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const rec = state.records[key];
+          const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
+          const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+          let lv = '';
+          if (pct >= 90) lv = 'lv3';
+          else if (pct >= 50) lv = 'lv2';
+          else if (pct > 0) lv = 'lv1';
+
+          const cell = document.createElement('div');
+          cell.className = `hm-cell ${lv} ${i === 0 ? 'is-today' : ''}`;
+          cell.innerHTML = `<span style="font-weight:700;">${d.getDate()}</span><span style="font-size:9px;opacity:0.85;">${pct}%</span>`;
+          grid.appendChild(cell);
+        }
+      }
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openModal('データ初期化', 'チェック履歴・隔週メンテ・メモをすべて削除しますか？', () => {
+          state = defaultState();
+          saveState();
+          initApp();
+          showToast('すべて初期化しました');
+        });
+      });
+
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          document.getElementById(`pane-${target}`).classList.add('active');
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Initialize
+      let lastDateKey = getTodayKey();
+      function initApp() {
+        applyTheme();
+        const nowSlot = getCurrentSlotId(new Date());
+        openBlocks.morning = nowSlot === 'morning';
+        openBlocks.day = nowSlot === 'day';
+        openBlocks.night = nowSlot === 'night';
+
+        renderTimeStatus();
+        renderRoutines();
+        renderGuides();
+        renderMaint();
+        renderMemo();
+        renderHeatmap();
+      }
+
+      initApp();
+
+      // Update clock & check date rollover every 30s
+      setInterval(() => {
+        const currentKey = getTodayKey();
+        if (currentKey !== lastDateKey) {
+          lastDateKey = currentKey;
+          initApp();
+        } else {
+          renderTimeStatus();
+        }
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
