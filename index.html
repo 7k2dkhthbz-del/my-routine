@@ -2,45 +2,52 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>コンディショニング</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="コンディショニング">
-  <title>コンディショニング</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-sub: #f8fafc;
       --ink: #0f172a;
       --ink-sub: #475569;
-      --muted: #94a3b8;
+      --muted: #64748b;
       --line: #e2e8f0;
-      --accent: #1e293b;
+      --accent: #0f172a;
       --accent-ink: #ffffff;
-      --now-bg: #f1f5f9;
-      --now-border: #334155;
+      --now-bg: #f8fafc;
+      --now-border: #0f172a;
       --danger: #dc2626;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-sub: #1e293b;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-sub: #0f172a;
       --ink: #f8fafc;
       --ink-sub: #cbd5e1;
-      --muted: #64748b;
-      --line: #1f2937;
-      --accent: #e2e8f0;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #f8fafc;
       --accent-ink: #0f172a;
       --now-bg: #1e293b;
-      --now-border: #94a3b8;
+      --now-border: #cbd5e1;
       --danger: #f87171;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
     * {
@@ -48,19 +55,24 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      padding: 0;
       background-color: var(--bg);
       color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-      transition: background-color 0.2s, color 0.2s;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(76px + var(--safe-bottom));
     }
 
     .app {
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
       padding: 16px 16px 24px;
     }
@@ -76,28 +88,29 @@
 
     .header-title {
       margin: 0;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .header-meta {
-      margin: 3px 0 0;
+    .header-date {
+      margin: 2px 0 0;
       font-size: 12px;
-      color: var(--ink-sub);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .header-actions {
+    .header-right {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
-    .pill {
+    .streak-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       padding: 6px 11px;
       border-radius: 999px;
       background: var(--surface);
@@ -106,6 +119,7 @@
       font-weight: 600;
       color: var(--ink);
       box-shadow: var(--shadow);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
@@ -123,12 +137,16 @@
       box-shadow: var(--shadow);
     }
 
-    /* Status Banner */
-    .status-banner {
+    .icon-btn:active {
+      opacity: 0.75;
+    }
+
+    /* Live Clock Card */
+    .clock-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 15px 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
       display: flex;
@@ -137,24 +155,24 @@
       gap: 12px;
     }
 
-    .status-time {
-      font-size: 24px;
+    .clock-time {
+      font-size: 28px;
       font-weight: 700;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
     }
 
-    .status-slot {
+    .clock-zone {
       font-size: 12px;
-      color: var(--ink-sub);
-      margin-top: 4px;
+      color: var(--muted);
+      margin-top: 5px;
       font-weight: 500;
     }
 
-    .btn-jump {
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
+    .btn-pill-dark {
+      padding: 10px 14px;
+      border-radius: 999px;
       border: none;
       background: var(--accent);
       color: var(--accent-ink);
@@ -165,12 +183,12 @@
       flex-shrink: 0;
     }
 
-    .btn-jump:active {
+    .btn-pill-dark:active {
       opacity: 0.85;
       transform: scale(0.98);
     }
 
-    /* Timeline Guide */
+    /* Section Label */
     .section-label {
       font-size: 11px;
       font-weight: 700;
@@ -178,11 +196,12 @@
       letter-spacing: 0.04em;
       margin: 0 0 8px 2px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
     }
 
-    .timeline-scroll {
+    /* Timeline Guide */
+    .timeline-row {
       display: flex;
       gap: 8px;
       overflow-x: auto;
@@ -192,25 +211,26 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .timeline-scroll::-webkit-scrollbar {
+    .timeline-row::-webkit-scrollbar {
       display: none;
     }
 
-    .timeline-card {
-      flex: 0 0 132px;
+    .tl-card {
+      flex: 0 0 136px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       padding: 10px 12px;
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.2s, background-color 0.2s;
       color: var(--ink);
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, background-color 0.2s;
     }
 
-    .timeline-card.is-nearest {
-      background: var(--now-bg);
+    .tl-card.is-nearest {
       border: 1.5px solid var(--now-border);
+      background: var(--now-bg);
     }
 
     .tl-top {
@@ -229,7 +249,7 @@
     .tl-badge {
       font-size: 9px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: var(--accent);
       color: var(--accent-ink);
@@ -243,20 +263,21 @@
 
     .tl-desc {
       font-size: 10px;
-      color: var(--ink-sub);
+      color: var(--muted);
       line-height: 1.35;
     }
 
-    /* Card & Progress */
+    /* Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 15px 16px;
+      padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
 
+    /* Progress */
     .progress-head {
       display: flex;
       justify-content: space-between;
@@ -265,27 +286,29 @@
     }
 
     .progress-pct {
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
-    .progress-pct span {
-      font-size: 12px;
-      font-weight: 500;
+    .progress-pct small {
+      font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
       margin-left: 2px;
     }
 
     .progress-count {
       font-size: 12px;
-      color: var(--ink-sub);
+      font-weight: 600;
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
     .bar-track {
       width: 100%;
-      height: 7px;
+      height: 8px;
       background: var(--line);
       border-radius: 999px;
       overflow: hidden;
@@ -299,37 +322,36 @@
       transition: width 0.25s ease;
     }
 
-    /* Mode Toggle */
-    .mode-switch {
+    /* Segmented Toggle */
+    .seg-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      background: var(--surface-sub);
-      border: 1px solid var(--line);
+      background: var(--bg);
       padding: 4px;
       border-radius: var(--radius-md);
       margin-top: 12px;
     }
 
-    .mode-btn {
+    .seg-btn {
       border: none;
       background: transparent;
-      color: var(--ink-sub);
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
       padding: 8px 6px;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.15s ease;
     }
 
-    .mode-btn.active {
+    .seg-btn.active {
       background: var(--surface);
       color: var(--ink);
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     }
 
-    /* Routine Accordion Blocks */
+    /* Accordion Time Blocks */
     .routine-block {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -337,19 +359,18 @@
       margin-bottom: 12px;
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s, background-color 0.2s;
-      scroll-margin-top: 14px;
+      scroll-margin-top: calc(12px + var(--safe-top));
+      transition: border-color 0.2s;
     }
 
     .routine-block.is-now {
       border: 1.5px solid var(--now-border);
-      background: var(--now-bg);
     }
 
     .block-header {
       width: 100%;
-      background: transparent;
       border: none;
+      background: transparent;
       padding: 14px 16px;
       display: flex;
       align-items: center;
@@ -358,6 +379,10 @@
       cursor: pointer;
       color: var(--ink);
       text-align: left;
+    }
+
+    .routine-block.is-now .block-header {
+      background: var(--now-bg);
     }
 
     .block-title-row {
@@ -384,7 +409,7 @@
 
     .block-sub {
       font-size: 11px;
-      color: var(--ink-sub);
+      color: var(--muted);
       margin-top: 2px;
     }
 
@@ -398,7 +423,7 @@
     .block-stat {
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink-sub);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
@@ -409,21 +434,22 @@
       transition: transform 0.2s ease;
     }
 
-    .routine-block.is-open .chevron {
+    .routine-block.is-open .chevron,
+    .guide-card.is-open .chevron {
       transform: rotate(180deg);
     }
 
     .block-body {
       display: none;
-      background: var(--surface);
       border-top: 1px solid var(--line);
+      background: var(--surface);
     }
 
     .routine-block.is-open .block-body {
       display: block;
     }
 
-    /* Check Items */
+    /* Check Item */
     .check-row {
       display: flex;
       align-items: flex-start;
@@ -444,8 +470,8 @@
     }
 
     .check-box {
-      width: 21px;
-      height: 21px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
       border: 2px solid var(--muted);
       display: flex;
@@ -453,8 +479,8 @@
       justify-content: center;
       flex-shrink: 0;
       margin-top: 1px;
-      transition: all 0.15s;
       background: var(--surface);
+      transition: all 0.15s ease;
     }
 
     .check-box svg {
@@ -463,7 +489,7 @@
       color: var(--accent-ink);
       opacity: 0;
       transform: scale(0.7);
-      transition: all 0.15s;
+      transition: all 0.15s ease;
     }
 
     .check-row input:checked + .check-box {
@@ -476,7 +502,7 @@
       transform: scale(1);
     }
 
-    .check-content {
+    .check-text {
       flex: 1;
       min-width: 0;
     }
@@ -485,7 +511,6 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--ink);
-      transition: color 0.15s;
     }
 
     .check-detail {
@@ -495,30 +520,242 @@
       line-height: 1.45;
     }
 
-    .check-row input:checked ~ .check-content .check-title,
-    .check-row input:checked ~ .check-content .check-detail {
+    .check-row input:checked ~ .check-text .check-title,
+    .check-row input:checked ~ .check-text .check-detail {
       color: var(--muted);
       text-decoration: line-through;
     }
 
+    /* Guide Cards (Tab 2) */
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .guide-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-body {
+      display: none;
+      padding: 12px 16px 15px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-sub);
+      line-height: 1.65;
+    }
+
+    .guide-card.is-open .guide-body {
+      display: block;
+    }
+
+    .guide-body ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .guide-body li {
+      margin-bottom: 5px;
+    }
+
+    .maint-status {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .maint-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .maint-badge.is-due {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* Phase Selector */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .phase-btn {
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .phase-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .phase-desc {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    /* Memo & Log (Tab 3) */
+    .memo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .saved-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .memo-area {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .memo-area:focus {
+      border-color: var(--now-border);
+    }
+
+    /* 14-day Heat Strip & Log List */
+    .heat-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .hm-cell.lv1 { background: #cbd5e1; color: #0f172a; border-color: transparent; }
+    .hm-cell.lv2 { background: #64748b; color: #ffffff; border-color: transparent; }
+    .hm-cell.lv3 { background: #0f172a; color: #ffffff; border-color: transparent; }
+
+    [data-theme="dark"] .hm-cell.lv1 { background: #334155; color: #f8fafc; }
+    [data-theme="dark"] .hm-cell.lv2 { background: #64748b; color: #0f172a; }
+    [data-theme="dark"] .hm-cell.lv3 { background: #f8fafc; color: #0f172a; }
+
+    .hm-cell.is-today {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    .log-list {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
     /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 6px;
-    }
-
-    .btn {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      text-align: center;
     }
 
     .btn-primary {
@@ -529,149 +766,10 @@
 
     .btn-danger {
       color: var(--danger);
-      border-color: var(--line);
-      background: var(--surface);
     }
 
     .btn:active {
-      opacity: 0.85;
-    }
-
-    /* Quick Guides */
-    .guide-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-
-    .guide-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      padding: 13px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .guide-body {
-      display: none;
-      padding: 0 15px 14px;
-      font-size: 12px;
-      color: var(--ink-sub);
-      line-height: 1.65;
-      border-top: 1px solid var(--line);
-      padding-top: 11px;
-    }
-
-    .guide-item.is-open .guide-body {
-      display: block;
-    }
-
-    .guide-item.is-open .chevron {
-      transform: rotate(180deg);
-    }
-
-    .guide-body ul {
-      margin: 4px 0 0;
-      padding-left: 18px;
-    }
-
-    .guide-body li {
-      margin-bottom: 4px;
-    }
-
-    /* Maintenance */
-    .maint-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .maint-meta {
-      font-size: 12px;
-      color: var(--ink-sub);
-      margin-top: 4px;
-    }
-
-    .maint-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-sub);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      margin-top: 6px;
-    }
-
-    .maint-badge.is-due {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    /* Memo */
-    .memo-textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--line);
-      background: var(--surface-sub);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.6;
-      resize: vertical;
-      outline: none;
-    }
-
-    .memo-textarea:focus {
-      border-color: var(--now-border);
-    }
-
-    /* Heatmap */
-    .heatmap {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .hm-cell {
-      aspect-ratio: 1;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-      background: var(--surface-sub);
-      color: var(--muted);
-      border: 1px solid var(--line);
-    }
-
-    .hm-cell.lv1 { background: #cbd5e1; color: #0f172a; border-color: transparent; }
-    .hm-cell.lv2 { background: #64748b; color: #ffffff; border-color: transparent; }
-    .hm-cell.lv3 { background: #1e293b; color: #ffffff; border-color: transparent; }
-    [data-theme="dark"] .hm-cell.lv1 { background: #334155; color: #e2e8f0; }
-    [data-theme="dark"] .hm-cell.lv2 { background: #64748b; color: #0f172a; }
-    [data-theme="dark"] .hm-cell.lv3 { background: #e2e8f0; color: #0f172a; }
-
-    .hm-cell.is-today {
-      outline: 2px solid var(--ink);
-      outline-offset: 1px;
+      opacity: 0.8;
     }
 
     /* Tabs */
@@ -683,7 +781,7 @@
       display: block;
     }
 
-    /* Bottom Nav */
+    /* Fixed Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -691,16 +789,16 @@
       bottom: 0;
       background: var(--surface);
       border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: var(--safe-bottom);
       z-index: 40;
     }
 
     .bottom-nav-inner {
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      height: 60px;
+      height: 58px;
     }
 
     .nav-btn {
@@ -729,19 +827,19 @@
     /* Toast & Modal */
     .toast {
       position: fixed;
-      top: 16px;
+      top: calc(14px + var(--safe-top));
       left: 50%;
-      transform: translate(-50%, -12px);
+      transform: translate(-50%, -14px);
       background: var(--ink);
       color: var(--bg);
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 60;
+      transition: all 0.22s ease;
+      z-index: 70;
       white-space: nowrap;
     }
 
@@ -758,7 +856,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 70;
+      z-index: 80;
     }
 
     .modal-backdrop.open {
@@ -783,7 +881,7 @@
     .modal-desc {
       margin: 0 0 16px;
       font-size: 12px;
-      color: var(--ink-sub);
+      color: var(--muted);
     }
 
     .modal-actions {
@@ -802,25 +900,28 @@
       <h3 id="modal-title" class="modal-title">確認</h3>
       <p id="modal-desc" class="modal-desc"></p>
       <div class="modal-actions">
-        <button type="button" id="modal-cancel" class="btn" style="padding:8px 14px;">キャンセル</button>
-        <button type="button" id="modal-ok" class="btn btn-primary" style="padding:8px 14px;">実行</button>
+        <button type="button" id="modal-cancel" class="btn" style="width:auto;padding:8px 14px;">キャンセル</button>
+        <button type="button" id="modal-ok" class="btn btn-primary" style="width:auto;padding:8px 14px;">実行</button>
       </div>
     </div>
   </div>
+
+  <input type="file" id="import-file" accept=".json,application/json" style="display:none;">
 
   <div class="app">
     <!-- Header -->
     <header class="header">
       <div>
         <h1 class="header-title">コンディショニング</h1>
-        <p id="header-date" class="header-meta">----年--月--日 (-)</p>
+        <p id="header-date" class="header-date">----年--月--日 (-)</p>
       </div>
-      <div class="header-actions">
-        <div class="pill" title="連続記録">
+      <div class="header-right">
+        <div class="streak-pill" title="100%達成の連続日数">
           <span>連続</span>
-          <span id="streak-count">0</span><span>日</span>
+          <span id="streak-count">0</span>
+          <span>日</span>
         </div>
-        <button type="button" id="btn-theme" class="icon-btn" aria-label="テーマ切替" title="ライト/ダーク切替">
+        <button type="button" id="btn-theme" class="icon-btn" aria-label="テーマ切替">
           <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
@@ -828,88 +929,148 @@
       </div>
     </header>
 
-    <!-- TAB 1: 今日 -->
+    <!-- Tab 1: 今日 -->
     <main id="pane-today" class="tab-pane active">
-      <!-- Real-time Status Banner -->
-      <section class="status-banner">
+      <!-- Live Clock Card -->
+      <section class="clock-card">
         <div>
-          <div id="live-clock" class="status-time">--:--</div>
-          <div id="live-slot-label" class="status-slot">現在の時間帯：--</div>
+          <div id="live-clock" class="clock-time">--:--</div>
+          <div id="live-zone" class="clock-zone">現在の時間帯：--</div>
         </div>
-        <button type="button" id="btn-jump-now" class="btn-jump">今の時間帯へ移動</button>
+        <button type="button" id="btn-jump-now" class="btn-pill-dark">今の時間帯へ移動</button>
       </section>
 
       <!-- Timeline Guide -->
       <div class="section-label">
         <span>時間割ガイド（タップで移動）</span>
       </div>
-      <div id="timeline-scroll" class="timeline-scroll"></div>
+      <div id="timeline-row" class="timeline-row"></div>
 
-      <!-- Overall Progress & Mode Toggle -->
+      <!-- Daily Progress Card -->
       <section class="card">
         <div class="progress-head">
-          <div class="progress-pct"><span id="overall-pct" style="font-size:22px;font-weight:700;color:var(--ink);margin:0;">0</span><span>%</span></div>
-          <div class="progress-count"><span id="overall-done">0</span> / <span id="overall-total">0</span> 項目完了</div>
+          <div class="progress-pct"><span id="overall-pct">0</span><small>%</small></div>
+          <div class="progress-count"><span id="overall-done">0</span> / <span id="overall-total">13</span> 項目完了</div>
         </div>
         <div class="bar-track">
           <div id="overall-bar" class="bar-fill"></div>
         </div>
 
-        <div class="mode-switch">
-          <button type="button" class="mode-btn" data-mode="weekday">平日（時短・ミルク＋櫛）</button>
-          <button type="button" class="mode-btn" data-mode="holiday">休日（ワックス手順）</button>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn" data-mode="weekday">平日 (時短・ミルク+櫛)</button>
+          <button type="button" class="seg-btn" data-mode="weekend">休日 (ワックス手順)</button>
         </div>
       </section>
 
-      <!-- Routine Blocks -->
+      <!-- Collapsible Accordion Time Blocks -->
       <div id="routine-container"></div>
-
-      <!-- Actions -->
-      <div class="btn-row">
-        <button type="button" id="btn-clear-today" class="btn">チェック全解除</button>
-        <button type="button" id="btn-expand-all" class="btn">すべて開閉</button>
-      </div>
     </main>
 
-    <!-- TAB 2: ガイド・メンテ -->
+    <!-- Tab 2: ガイド・メンテ -->
     <main id="pane-guide" class="tab-pane">
-      <div class="section-label"><span>隔週メンテナンス（2週に1回）</span></div>
-      <section class="card">
-        <div class="maint-box">
-          <div>
-            <div style="font-size:14px;font-weight:700;">眉・輪郭メンテナンス</div>
-            <div id="maint-last" class="maint-meta">最終実施日：未記録</div>
-            <div id="maint-next" class="maint-badge">次回目安：未設定</div>
-          </div>
-          <button type="button" id="btn-maint-done" class="btn btn-primary" style="padding:10px 14px;white-space:nowrap;">今日実施した</button>
-        </div>
-      </section>
+      <div class="section-label"><span>クイックリファレンス</span></div>
 
-      <div class="section-label" style="margin-top:16px;"><span>クイックガイド（タップで展開）</span></div>
-      <div id="guide-container"></div>
+      <!-- Hair Guide -->
+      <article class="guide-card is-open">
+        <button type="button" class="guide-head">
+          <span>ヘアセット手順（6:4ドライ＆ワックス）</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li><strong>前髪が割れない乾かし方：</strong>前髪を全部下に下ろし、根元を左右にこすりながら20秒ほど乾かしてから6:4に分ける。</li>
+            <li><strong>夜〜朝の6:4ドライ：</strong>エルジューダ エマルジョン+ → 櫛で整え、サイドを押さえながら8割乾かし、最後に冷風で形を固定。</li>
+            <li><strong>休日ワックス手順：</strong>デューサー3番（またはザ・プロダクト）を枝豆1粒分ほど手のひらで透明になるまで伸ばし、後ろ→横→トップ→余りで前髪の毛先へ。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Brow Guide + 14-day Counter -->
+      <article class="guide-card is-open">
+        <button type="button" class="guide-head">
+          <span>平行眉の黄金比＆隔週メンテ</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li><strong>眉頭：</strong>小鼻のふくらみ〜目頭の真上（左右の間は指2本分）。</li>
+            <li><strong>眉山：</strong>黒目の外側のフチ真上（尖らせず眉頭とほぼ同じ高さ）。</li>
+            <li><strong>眉尻：</strong>小鼻の外側と目尻の延長線上（眉頭より下げない）。</li>
+            <li><strong>整え方：</strong>上のラインは剃らず、眉間や下側の産毛のみ処理。長さはコーム付きハサミで下からすくって毛先だけカット。</li>
+          </ul>
+          <div class="maint-status">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--ink);">14日サイクル</div>
+              <div id="maint-last" style="font-size:11px;color:var(--muted);">最終実施：未記録</div>
+              <div id="maint-next" class="maint-badge">次回予定：未設定</div>
+            </div>
+            <button type="button" id="btn-maint-reset" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;">今日実施した</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cold Shower / Puffiness Guide -->
+      <article class="guide-card">
+        <button type="button" class="guide-head">
+          <span>朝のむくみケア＆冷水切り替えポイント</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li><strong>摩擦NG：</strong>ゴシゴシ擦らず、乳液やジェルの滑りを確保して「乗せて軽く流す」程度にとどめる。</li>
+            <li><strong>順番：</strong>鎖骨のくぼみ（各10秒）→ 耳の付け根（15秒）→ 咬筋ほぐし（20秒）。</li>
+            <li><strong>冷水仕上げ：</strong>温シャワーの後、最後の15〜30秒だけ少し冷たい水で顔・首筋を引き締め、タオルで押さえ拭き後すぐ保湿する。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Recovery Phase Card -->
+      <article class="guide-card is-open">
+        <button type="button" class="guide-head">
+          <span>コンディション復帰フェーズメモ</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <div>左足の回復状況に合わせて現在の段階を選択（自動保存）：</div>
+          <div class="phase-grid">
+            <button type="button" class="phase-btn" data-phase="1">Phase 1</button>
+            <button type="button" class="phase-btn" data-phase="2">Phase 2</button>
+            <button type="button" class="phase-btn" data-phase="3">Phase 3</button>
+          </div>
+          <div id="phase-desc" class="phase-desc"></div>
+        </div>
+      </article>
     </main>
 
-    <!-- TAB 3: メモ・履歴 -->
+    <!-- Tab 3: メモ・履歴 -->
     <main id="pane-log" class="tab-pane">
-      <div class="section-label"><span>今日のフリーメモ（自動保存）</span></div>
+      <div class="section-label"><span>日別メモ</span></div>
       <section class="card">
-        <div style="font-size:12px;color:var(--ink-sub);margin-bottom:8px;">体調・睡眠・気づきなどを軽く記録</div>
-        <textarea id="daily-memo" class="memo-textarea" placeholder="例：冷水のあと目がスッキリした、睡眠7時間、左足の張りなし など"></textarea>
+        <div class="memo-header">
+          <span id="memo-date-label" style="font-size:12px;font-weight:600;color:var(--ink-sub);">--</span>
+          <span id="memo-saved" class="saved-badge">自動保存</span>
+        </div>
+        <textarea id="daily-memo" class="memo-area" placeholder="睡眠時間、朝のコンディション、左足の違和感、気づきなど"></textarea>
       </section>
 
-      <div class="section-label"><span>直近14日間の達成率</span></div>
+      <div class="section-label"><span>直近14日間の記録</span></div>
       <section class="card">
-        <div id="heatmap" class="heatmap"></div>
+        <div id="heat-strip" class="heat-strip"></div>
+        <div id="log-list" class="log-list"></div>
       </section>
 
       <div class="section-label"><span>データ管理</span></div>
-      <section class="card">
-        <button type="button" id="btn-reset-all" class="btn btn-danger" style="width:100%;">すべての記録を初期化</button>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="btn-row">
+          <button type="button" id="btn-export" class="btn">バックアップ書き出し</button>
+          <button type="button" id="btn-import" class="btn">バックアップ読込</button>
+        </div>
+        <button type="button" id="btn-reset-today" class="btn btn-danger">今日のチェックをリセット</button>
       </section>
     </main>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- Fixed Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-btn active" data-tab="today">
@@ -935,33 +1096,31 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'conditioning_app_v2';
+      const STORAGE_KEY = 'conditioning_pwa_v3';
 
-      // Timeline guide definitions
-      const TIMELINE_STEPS = [
-        { id: 'tl-morning', time: '07:00', targetMinutes: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', blockId: 'morning' },
-        { id: 'tl-day', time: '13:00', targetMinutes: 13 * 60, title: '昼チェック', desc: '固定昼食・サプリ・水分', blockId: 'day' },
-        { id: 'tl-night', time: '21:00', targetMinutes: 21 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', blockId: 'night' },
-        { id: 'tl-sleep', time: '22:30', targetMinutes: 22 * 60 + 30, title: '就寝目標', desc: 'アシュワガンダ・画面オフ', blockId: 'night' }
+      const TIMELINE_ITEMS = [
+        { id: 'tl1', time: '07:00', min: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', block: 'morning' },
+        { id: 'tl2', time: '13:00', min: 13 * 60, title: '昼チェック', desc: '固定昼食・サプリ・水分', block: 'day' },
+        { id: 'tl3', time: '21:00', min: 21 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', block: 'night' },
+        { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝準備', desc: '照明オフ・睡眠最優先', block: 'night' }
       ];
 
-      // Routine blocks
-      const ROUTINE_BLOCKS = [
+      const BLOCKS = [
         {
           id: 'morning',
           title: '朝ブロック',
-          sub: '目安 07:00｜04:00〜11:00',
+          sub: '目安 07:00 | 04:00〜11:00',
           items: [
-            { id: 'm1', title: '起床・水分', detail: 'コップ1杯の水＋朝日を浴びる' },
-            { id: 'm2', title: '栄養・ベース', detail: 'プロテイン（30秒）＋食物繊維＋ロディオラ' },
-            { id: 'm3', title: '洗顔・保湿・UV', detail: 'キュレル泡洗顔 → 白潤プレミアム → キュレル乳液 → スキンアクアUV → ニベアメンリップ' },
-            { id: 'm4', title: '顔コンディション（3分）', detail: '鎖骨・耳周り・咬筋ほぐし＋仕上げの冷水15〜30秒' },
+            { id: 'm1', title: 'コップ1杯の水＋朝日（30秒）', detail: '起床直後に循環をオン' },
+            { id: 'm2', title: '朝30秒プロテイン＋食物繊維・ロディオラ', detail: '固定の朝栄養' },
+            { id: 'm3', title: '洗顔・保湿・UV・リップ', detail: 'キュレル泡→白潤プレミアム→キュレル乳液→スキンアクアUV→ニベアメンリップ' },
+            { id: 'm4', title: 'むくみ抜きケア＋冷水仕上げ', detail: '鎖骨・耳周り・咬筋ほぐし（3〜5分）→最後に冷水15〜30秒' },
             {
               id: 'm5',
-              title: 'ヘアセット',
+              title: '6:4ヘアセット',
               detail: {
-                weekday: 'エルジューダ エマルジョン+（半〜1プッシュ）→ 櫛 → 根元左右こすり乾かし＆冷風固定で6:4',
-                holiday: 'エルジューダ（半プッシュ）→ 6:4ドライ後、デューサー3番を枝豆1〜1.5粒分、後ろ→横→トップ→余りで前髪'
+                weekday: 'エルジューダ エマルジョン+と櫛で時短整え',
+                weekend: 'デューサー3番（またはザ・プロダクト）少量で自然な束感'
               }
             }
           ]
@@ -969,104 +1128,93 @@
         {
           id: 'day',
           title: '昼ブロック',
-          sub: '目安 13:00｜11:00〜17:00',
+          sub: '目安 13:00 | 11:00〜17:00',
           items: [
-            { id: 'd1', title: '昼食', detail: '固定メニュー（高タンパク・野菜・海藻）' },
-            { id: 'd2', title: '昼サプリ', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
-            { id: 'd3', title: '水分・姿勢リセット', detail: 'こまめな水分補給と肩・首の力み抜き' },
-            { id: 'd4', title: '活動対策', detail: '屋外時の汗拭き（押さえ拭き）・UVケア確認' }
+            { id: 'd1', title: '固定昼食（高たんぱく・高食物繊維）', detail: '鶏むね・卵・豆腐/納豆・野菜・海藻を意識' },
+            { id: 'd2', title: '食後サプリ', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
+            { id: 'd3', title: '水分補給・姿勢リセット', detail: 'こまめに水分を取り肩と顎の力を抜く' },
+            { id: 'd4', title: '外出・活動時の汗＆UV対策', detail: '運動復帰フェーズと体調を確認' }
           ]
         },
         {
           id: 'night',
           title: '夜ブロック',
-          sub: '目安 21:00｜17:00〜04:00',
+          sub: '目安 21:00 | 17:00〜04:00',
           items: [
-            { id: 'n1', title: '夕食', detail: '固定メニュー（サバ缶/鮭・鶏むね・味噌汁など、遅い時間の塩分・高糖質控えめ）' },
-            { id: 'n2', title: '入浴・洗顔・保湿', detail: '38℃ぬるま湯で1分予洗い（ワックス使用日）→ 洗顔 → 白潤プレミアム → キュレル乳液' },
-            { id: 'n3', title: '夜ヘアケア', detail: 'エルジューダ エマルジョン+＋櫛で6:4に整え、サイドを押さえつつ8割乾かし' },
-            { id: 'n4', title: '就寝準備（22:30目標）', detail: 'アシュワガンダ・画面オフ・明日の準備' }
+            { id: 'n1', title: '固定夕食', detail: '魚（サバ缶・鮭）や鶏むね＋冷凍ブロッコリー/ほうれん草・わかめ汁' },
+            {
+              id: 'n2',
+              title: '洗顔・保湿（風呂上がりすぐ）',
+              detail: {
+                weekday: 'キュレル泡洗顔→白潤プレミアム→キュレル乳液→リップ',
+                weekend: 'ぬるま湯1分予洗い→洗顔。白潤プレミアム→キュレル乳液→リップ'
+              }
+            },
+            { id: 'n3', title: '6:4ドライ（8割乾燥）', detail: 'タオル押さえ拭き→エルジューダ エマルジョン+→櫛で6:4分け・サイド押さえ・8割乾かして冷風固定' },
+            { id: 'n4', title: 'アシュワガンダ＆就寝準備', detail: '22:00画面切替→22:30前に消灯' }
           ]
         }
       ];
 
-      // Quick Guides
-      const QUICK_GUIDES = [
-        {
-          title: '1. 6:4ドライの2ステップ',
-          body: '<ul><li><strong>ステップ1：</strong>前髪をいったん全部下に下ろし、根元を左右にこすりながら20秒ほど乾かす（割れグセをリセット）。</li><li><strong>ステップ2：</strong>7〜8割乾いたら6:4に分け、最後に冷風を数秒当てて形を固定する。</li></ul>'
-        },
-        {
-          title: '2. デューサー3番の適量と手順',
-          body: '<ul><li><strong>適量：</strong>枝豆1〜1.5粒分。手のひらと指の間で白い色が消えて完全に透明になるまで伸ばす。</li><li><strong>順番：</strong>後ろ・内側（揉み込む） → 横（上から押さえる） → トップ（軽くなでる） → 最後に指先の余りだけで前髪の毛先を整える。</li></ul>'
-        },
-        {
-          title: '3. 朝3分むくみ・冷水ケア',
-          body: '<ul><li><strong>出口を開く：</strong>鎖骨のくぼみ（各10秒） → 耳の付け根をクルクル（15秒） → 首筋を軽く流す。</li><li><strong>輪郭ケア：</strong>口を半開きにして奥歯の噛み締め（咬筋）を20秒ほぐす。</li><li><strong>仕上げ：</strong>温シャワーの最後に15〜30秒だけ少し冷たい水で顔・首を引き締め、すぐ保湿する。</li></ul>'
-        },
-        {
-          title: '4. 隔週メンテナンス（2週に1回）',
-          body: '<ul><li><strong>平行眉の黄金比：</strong>眉頭＝小鼻〜目頭の真上 ／ 眉山＝黒目の外側 ／ 眉尻＝小鼻と目尻の延長線上（眉頭より下げない）。</li><li><strong>整え方：</strong>上のラインは剃らず、眉間や下の産毛など外側だけを電動シェーバーで処理。長さはコーム付きハサミで下からすくって毛先だけカット。</li></ul>'
-        }
-      ];
+      const PHASE_TEXT = {
+        1: 'Phase 1（回復・保護優先）：左足への強い衝撃は避け、生活リズム・睡眠・栄養・上半身/体幹ケアを安定させる段階。',
+        2: 'Phase 2（段階的負荷）：違和感がない範囲で軽めのジョグや基礎動作から再開。翌朝の張りが出ないか確認する段階。',
+        3: 'Phase 3（通常復帰）：運動強度を段階的に戻しつつ、入浴後の保湿・睡眠・クールダウンを継続する段階。'
+      };
 
-      // Helpers
-      function getTodayKey() {
+      const TOTAL_ITEMS = BLOCKS.reduce((acc, b) => acc + b.items.length, 0);
+
+      function getTodayKey(offsetDays = 0) {
         const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
       }
 
-      function formatJpDate(date) {
+      function formatDateJp(d) {
         const days = ['日', '月', '火', '水', '木', '金', '土'];
-        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 (${days[date.getDay()]})`;
+        return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${days[d.getDay()]})`;
       }
 
-      function formatClock(date) {
-        return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+      function formatClock(d) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
 
-      function getCurrentSlotId(date) {
-        const h = date.getHours();
-        if (h >= 4 && h < 11) return 'morning';
-        if (h >= 11 && h < 17) return 'day';
-        return 'night';
+      function getCurrentZone(d) {
+        const h = d.getHours();
+        if (h >= 4 && h < 11) return { id: 'morning', label: '朝 (04:00〜11:00)' };
+        if (h >= 11 && h < 17) return { id: 'day', label: '昼 (11:00〜17:00)' };
+        return { id: 'night', label: '夜 (17:00〜04:00)' };
       }
 
-      function getSlotStatusText(slotId) {
-        if (slotId === 'morning') return '現在の時間帯：朝（04:00〜11:00）';
-        if (slotId === 'day') return '現在の時間帯：昼（11:00〜17:00）';
-        return '現在の時間帯：夜（17:00〜04:00）';
-      }
-
-      function getNearestTimelineId(date) {
-        const nowMin = date.getHours() * 60 + date.getMinutes();
-        let bestId = TIMELINE_STEPS[0].id;
+      function getNearestTimelineId(d) {
+        const nowMin = d.getHours() * 60 + d.getMinutes();
+        let bestId = TIMELINE_ITEMS[0].id;
         let bestDiff = Infinity;
-        TIMELINE_STEPS.forEach(step => {
-          let diff = Math.abs(nowMin - step.targetMinutes);
-          if (diff > 720) diff = 1440 - diff; // wrap around midnight
+        TIMELINE_ITEMS.forEach(item => {
+          let diff = Math.abs(nowMin - item.min);
+          if (diff > 720) diff = 1440 - diff;
           if (diff < bestDiff) {
             bestDiff = diff;
-            bestId = step.id;
+            bestId = item.id;
           }
         });
         return bestId;
       }
 
-      function getTotalItems() {
-        return ROUTINE_BLOCKS.reduce((sum, b) => sum + b.items.length, 0);
+      function isWeekendDay(d) {
+        const day = d.getDay();
+        return day === 0 || day === 6;
       }
 
-      // State Management
       function defaultState() {
         return {
           theme: 'light',
-          mode: 'weekday',
-          records: {}, // { 'YYYY-MM-DD': { checks: { m1: true }, memo: '' } }
-          maintLastDate: null
+          maintLastDate: null,
+          phase: 1,
+          days: {} // { 'YYYY-MM-DD': { mode: 'weekday'|'weekend', checks: {}, memo: '' } }
         };
       }
 
@@ -1074,7 +1222,8 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
-          return { ...defaultState(), ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          return { ...defaultState(), ...parsed, days: parsed.days || {} };
         } catch (e) {
           return defaultState();
         }
@@ -1087,19 +1236,36 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          // ignore storage quota errors
+          // ignore storage errors
         }
       }
 
-      function getTodayRecord() {
-        const key = getTodayKey();
-        if (!state.records[key]) {
-          state.records[key] = { checks: {}, memo: '' };
+      function getDayRecord(key = getTodayKey()) {
+        if (!state.days[key]) {
+          state.days[key] = {
+            mode: isWeekendDay(new Date()) ? 'weekend' : 'weekday',
+            checks: {},
+            memo: ''
+          };
         }
-        return state.records[key];
+        return state.days[key];
       }
 
-      // Toast & Confirm Modal
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isDark ? '#0f172a' : '#f8fafc');
+        }
+        const icon = document.getElementById('theme-icon');
+        if (isDark) {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -1109,137 +1275,112 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
       }
 
-      let modalAction = null;
-      function openModal(title, desc, onOk) {
+      let modalCb = null;
+      function confirmModal(title, desc, onOk) {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-desc').textContent = desc;
-        modalAction = onOk;
+        modalCb = onOk;
         document.getElementById('modal').classList.add('open');
       }
 
       function closeModal() {
         document.getElementById('modal').classList.remove('open');
-        modalAction = null;
+        modalCb = null;
       }
 
       document.getElementById('modal-cancel').addEventListener('click', closeModal);
       document.getElementById('modal-ok').addEventListener('click', () => {
-        if (modalAction) modalAction();
+        if (modalCb) modalCb();
         closeModal();
       });
 
-      // Theme
-      function applyTheme() {
-        document.documentElement.setAttribute('data-theme', state.theme);
-        const icon = document.getElementById('theme-icon');
-        if (state.theme === 'dark') {
-          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-        } else {
-          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-        }
-      }
-
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        saveState();
-        applyTheme();
-      });
-
-      // Streak calculation
       function calcStreak() {
         let streak = 0;
-        const total = getTotalItems();
-        const today = new Date();
         for (let i = 0; i < 365; i++) {
-          const d = new Date(today);
-          d.setDate(today.getDate() - i);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const rec = state.records[key];
+          const key = getTodayKey(-i);
+          const rec = state.days[key];
           const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
-          if (i === 0) {
-            if (done > 0) streak++;
+          if (done >= TOTAL_ITEMS) {
+            streak++;
+          } else if (i === 0) {
+            // Today not finished yet; keep checking from yesterday
+            continue;
           } else {
-            if (done >= Math.ceil(total * 0.5)) streak++;
-            else break;
+            break;
           }
         }
         return streak;
       }
 
-      // Render Clock & Timeline
-      function renderTimeStatus() {
+      function renderClockAndTimeline() {
         const now = new Date();
-        const slotId = getCurrentSlotId(now);
-        const nearestTl = getNearestTimelineId(now);
+        const zone = getCurrentZone(now);
+        const nearestId = getNearestTimelineId(now);
 
-        document.getElementById('header-date').textContent = formatJpDate(now);
+        document.getElementById('header-date').textContent = formatDateJp(now);
         document.getElementById('live-clock').textContent = formatClock(now);
-        document.getElementById('live-slot-label').textContent = getSlotStatusText(slotId);
+        document.getElementById('live-zone').textContent = `現在の時間帯：${zone.label}`;
         document.getElementById('streak-count').textContent = calcStreak();
 
-        const tlWrap = document.getElementById('timeline-scroll');
-        tlWrap.innerHTML = '';
-        TIMELINE_STEPS.forEach(step => {
-          const isNearest = step.id === nearestTl;
+        const tlRow = document.getElementById('timeline-row');
+        tlRow.innerHTML = '';
+        TIMELINE_ITEMS.forEach(item => {
+          const isNearest = item.id === nearestId;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `timeline-card ${isNearest ? 'is-nearest' : ''}`;
+          btn.className = `tl-card ${isNearest ? 'is-nearest' : ''}`;
           btn.innerHTML = `
             <div class="tl-top">
-              <span class="tl-time">${step.time}</span>
+              <span class="tl-time">${item.time}</span>
               ${isNearest ? '<span class="tl-badge">NOW</span>' : ''}
             </div>
-            <div class="tl-title">${step.title}</div>
-            <div class="tl-desc">${step.desc}</div>
+            <div class="tl-title">${item.title}</div>
+            <div class="tl-desc">${item.desc}</div>
           `;
-          btn.addEventListener('click', () => jumpToBlock(step.blockId));
-          tlWrap.appendChild(btn);
+          btn.addEventListener('click', () => jumpToBlock(item.block));
+          tlRow.appendChild(btn);
         });
       }
 
       function jumpToBlock(blockId) {
         openBlocks[blockId] = true;
         renderRoutines();
-        const el = document.getElementById(`block-${blockId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const target = document.getElementById(`block-${blockId}`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
 
       document.getElementById('btn-jump-now').addEventListener('click', () => {
-        const slotId = getCurrentSlotId(new Date());
-        jumpToBlock(slotId);
+        jumpToBlock(getCurrentZone(new Date()).id);
       });
 
-      // Render Routines
       function renderRoutines() {
-        const nowSlot = getCurrentSlotId(new Date());
-        const rec = getTodayRecord();
+        const nowZone = getCurrentZone(new Date()).id;
+        const rec = getDayRecord();
         const container = document.getElementById('routine-container');
         container.innerHTML = '';
 
-        // Mode toggle UI
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        document.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === rec.mode);
         });
 
         let totalDone = 0;
-        const totalItems = getTotalItems();
 
-        ROUTINE_BLOCKS.forEach(block => {
-          const isNow = block.id === nowSlot;
+        BLOCKS.forEach(block => {
+          const isNow = block.id === nowZone;
           const isOpen = !!openBlocks[block.id];
-          const blockDone = block.items.filter(it => rec.checks[it.id]).length;
-          totalDone += blockDone;
+          const doneCount = block.items.filter(it => rec.checks[it.id]).length;
+          totalDone += doneCount;
 
-          const section = document.createElement('section');
-          section.id = `block-${block.id}`;
-          section.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
+          const el = document.createElement('section');
+          el.id = `block-${block.id}`;
+          el.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
 
-          const headerBtn = document.createElement('button');
-          headerBtn.type = 'button';
-          headerBtn.className = 'block-header';
-          headerBtn.innerHTML = `
+          const head = document.createElement('button');
+          head.type = 'button';
+          head.className = 'block-header';
+          head.innerHTML = `
             <div>
               <div class="block-title-row">
                 <span class="block-title">${block.title}</span>
@@ -1248,23 +1389,23 @@
               <div class="block-sub">${block.sub}</div>
             </div>
             <div class="block-right">
-              <span class="block-stat">${blockDone} / ${block.items.length}</span>
+              <span class="block-stat">${doneCount} / ${block.items.length}</span>
               <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </div>
           `;
-          headerBtn.addEventListener('click', () => {
+          head.addEventListener('click', () => {
             openBlocks[block.id] = !openBlocks[block.id];
             renderRoutines();
           });
 
-          const bodyDiv = document.createElement('div');
-          bodyDiv.className = 'block-body';
+          const body = document.createElement('div');
+          body.className = 'block-body';
 
           block.items.forEach(item => {
             const checked = !!rec.checks[item.id];
-            const detailText = typeof item.detail === 'object' ? item.detail[state.mode] : item.detail;
+            const detail = typeof item.detail === 'object' ? item.detail[rec.mode] : item.detail;
             const row = document.createElement('label');
             row.className = 'check-row';
             row.innerHTML = `
@@ -1274,205 +1415,255 @@
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </div>
-              <div class="check-content">
+              <div class="check-text">
                 <div class="check-title">${item.title}</div>
-                <div class="check-detail">${detailText}</div>
+                <div class="check-detail">${detail}</div>
               </div>
             `;
             row.querySelector('input').addEventListener('change', (e) => {
               rec.checks[item.id] = e.target.checked;
               saveState();
               renderRoutines();
-              renderTimeStatus();
-              renderHeatmap();
+              renderClockAndTimeline();
+              renderHistory();
             });
-            bodyDiv.appendChild(row);
+            body.appendChild(row);
           });
 
-          section.appendChild(headerBtn);
-          section.appendChild(bodyDiv);
-          container.appendChild(section);
+          el.appendChild(head);
+          el.appendChild(body);
+          container.appendChild(el);
         });
 
-        const pct = totalItems === 0 ? 0 : Math.round((totalDone / totalItems) * 100);
+        const pct = Math.round((totalDone / TOTAL_ITEMS) * 100);
         document.getElementById('overall-pct').textContent = pct;
         document.getElementById('overall-done').textContent = totalDone;
-        document.getElementById('overall-total').textContent = totalItems;
+        document.getElementById('overall-total').textContent = TOTAL_ITEMS;
         document.getElementById('overall-bar').style.width = `${pct}%`;
       }
 
-      // Mode switch listeners
-      document.querySelectorAll('.mode-btn').forEach(btn => {
+      document.querySelectorAll('.seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
+          const rec = getDayRecord();
+          rec.mode = btn.dataset.mode;
           saveState();
           renderRoutines();
+          renderHistory();
         });
       });
 
-      document.getElementById('btn-clear-today').addEventListener('click', () => {
-        openModal('チェック全解除', '今日のチェックをすべて解除しますか？', () => {
-          const rec = getTodayRecord();
-          rec.checks = {};
-          saveState();
-          renderRoutines();
-          renderTimeStatus();
-          renderHeatmap();
-          showToast('チェックを解除しました');
-        });
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
       });
 
-      document.getElementById('btn-expand-all').addEventListener('click', () => {
-        const allOpen = openBlocks.morning && openBlocks.day && openBlocks.night;
-        openBlocks.morning = !allOpen;
-        openBlocks.day = !allOpen;
-        openBlocks.night = !allOpen;
-        renderRoutines();
-      });
-
-      // Render Quick Guides & Maintenance
-      function renderGuides() {
-        const wrap = document.getElementById('guide-container');
-        wrap.innerHTML = '';
-        QUICK_GUIDES.forEach((g) => {
-          const item = document.createElement('div');
-          item.className = 'guide-item';
-          item.innerHTML = `
-            <button type="button" class="guide-btn">
-              <span>${g.title}</span>
-              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </button>
-            <div class="guide-body">${g.body}</div>
-          `;
-          item.querySelector('.guide-btn').addEventListener('click', () => {
-            item.classList.toggle('is-open');
-          });
-          wrap.appendChild(item);
+      // Tab 2: Guide accordions
+      document.querySelectorAll('.guide-head').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.closest('.guide-card').classList.toggle('is-open');
         });
-      }
+      });
 
       function renderMaint() {
         const lastEl = document.getElementById('maint-last');
         const nextEl = document.getElementById('maint-next');
         if (!state.maintLastDate) {
-          lastEl.textContent = '最終実施日：未記録';
-          nextEl.textContent = '次回目安：未設定';
+          lastEl.textContent = '最終実施：未記録';
+          nextEl.textContent = '次回予定：未設定';
           nextEl.className = 'maint-badge';
           return;
         }
         const [y, m, d] = state.maintLastDate.split('-').map(Number);
-        const lastDt = new Date(y, m - 1, d);
         const nextDt = new Date(y, m - 1, d + 14);
         const today = new Date();
         const todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const diffDays = Math.ceil((nextDt.getTime() - todayZero.getTime()) / 86400000);
 
-        lastEl.textContent = `最終実施日：${y}年${m}月${d}日`;
+        lastEl.textContent = `最終実施：${y}/${m}/${d}`;
         const nextStr = `${nextDt.getFullYear()}/${nextDt.getMonth() + 1}/${nextDt.getDate()}`;
         if (diffDays <= 0) {
-          nextEl.textContent = `次回目安：${nextStr}（実施タイミング）`;
+          nextEl.textContent = `次回予定：${nextStr}（実施目安）`;
           nextEl.className = 'maint-badge is-due';
         } else {
-          nextEl.textContent = `次回目安：${nextStr}（あと${diffDays}日）`;
+          nextEl.textContent = `次回予定：${nextStr}（あと${diffDays}日）`;
           nextEl.className = 'maint-badge';
         }
       }
 
-      document.getElementById('btn-maint-done').addEventListener('click', () => {
+      document.getElementById('btn-maint-reset').addEventListener('click', () => {
         state.maintLastDate = getTodayKey();
         saveState();
         renderMaint();
-        showToast('隔週メンテを記録しました');
+        showToast('14日サイクルをリセットしました');
       });
 
-      // Memo & Heatmap
+      function renderPhase() {
+        document.querySelectorAll('.phase-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.phase) === Number(state.phase));
+        });
+        document.getElementById('phase-desc').textContent = PHASE_TEXT[state.phase] || PHASE_TEXT[1];
+      }
+
+      document.querySelectorAll('.phase-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.phase = Number(btn.dataset.phase);
+          saveState();
+          renderPhase();
+        });
+      });
+
+      // Tab 3: Memo & History
       const memoEl = document.getElementById('daily-memo');
+      const savedBadge = document.getElementById('memo-saved');
+      let memoSaveTimer = null;
+
       function renderMemo() {
-        memoEl.value = getTodayRecord().memo || '';
+        document.getElementById('memo-date-label').textContent = getTodayKey();
+        memoEl.value = getDayRecord().memo || '';
       }
 
       memoEl.addEventListener('input', () => {
-        getTodayRecord().memo = memoEl.value;
+        getDayRecord().memo = memoEl.value;
         saveState();
+        savedBadge.textContent = '保存中...';
+        clearTimeout(memoSaveTimer);
+        memoSaveTimer = setTimeout(() => {
+          savedBadge.textContent = '保存済み';
+        }, 350);
       });
 
-      function renderHeatmap() {
-        const grid = document.getElementById('heatmap');
-        grid.innerHTML = '';
-        const total = getTotalItems();
-        const today = new Date();
+      function renderHistory() {
+        const strip = document.getElementById('heat-strip');
+        const list = document.getElementById('log-list');
+        strip.innerHTML = '';
+        list.innerHTML = '';
 
+        const rows = [];
         for (let i = 13; i >= 0; i--) {
-          const d = new Date(today);
-          d.setDate(today.getDate() - i);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const rec = state.records[key];
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = getTodayKey(-i);
+          const rec = state.days[key];
           const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
-          const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+          const pct = Math.round((done / TOTAL_ITEMS) * 100);
+          const modeLabel = rec ? (rec.mode === 'weekend' ? '休日' : '平日') : (isWeekendDay(d) ? '休日' : '平日');
 
           let lv = '';
-          if (pct >= 90) lv = 'lv3';
+          if (pct >= 100) lv = 'lv3';
           else if (pct >= 50) lv = 'lv2';
           else if (pct > 0) lv = 'lv1';
 
           const cell = document.createElement('div');
           cell.className = `hm-cell ${lv} ${i === 0 ? 'is-today' : ''}`;
           cell.innerHTML = `<span style="font-weight:700;">${d.getDate()}</span><span style="font-size:9px;opacity:0.85;">${pct}%</span>`;
-          grid.appendChild(cell);
+          strip.appendChild(cell);
+
+          rows.unshift({ key, dateStr: `${d.getMonth() + 1}/${d.getDate()}`, pct, done, modeLabel });
         }
+
+        rows.forEach(r => {
+          const item = document.createElement('div');
+          item.className = 'log-item';
+          item.innerHTML = `
+            <div>
+              <strong>${r.dateStr}</strong>
+              <span class="tag">${r.modeLabel}</span>
+            </div>
+            <div>${r.done} / ${TOTAL_ITEMS}（<strong>${r.pct}%</strong>）</div>
+          `;
+          list.appendChild(item);
+        });
       }
 
-      document.getElementById('btn-reset-all').addEventListener('click', () => {
-        openModal('データ初期化', 'チェック履歴・隔週メンテ・メモをすべて削除しますか？', () => {
-          state = defaultState();
+      // Export / Import / Reset Today
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `conditioning-backup-${getTodayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('バックアップを書き出しました');
+      });
+
+      document.getElementById('btn-import').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+      });
+
+      document.getElementById('import-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== 'object') throw new Error('Invalid');
+            state = { ...defaultState(), ...data, days: data.days || {} };
+            saveState();
+            initApp();
+            showToast('バックアップを読み込みました');
+          } catch (err) {
+            showToast('読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-today').addEventListener('click', () => {
+        confirmModal('今日のチェックをリセット', '今日のチェック状態をすべて未完了に戻しますか？', () => {
+          getDayRecord().checks = {};
           saveState();
-          initApp();
-          showToast('すべて初期化しました');
+          renderRoutines();
+          renderClockAndTimeline();
+          renderHistory();
+          showToast('今日のチェックをリセットしました');
         });
       });
 
       // Bottom Nav Tabs
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
+          const tab = btn.dataset.tab;
           document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-          document.getElementById(`pane-${target}`).classList.add('active');
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+          document.getElementById(`pane-${tab}`).classList.add('active');
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
 
-      // Initialize
-      let lastDateKey = getTodayKey();
+      let currentDayKey = getTodayKey();
       function initApp() {
         applyTheme();
-        const nowSlot = getCurrentSlotId(new Date());
-        openBlocks.morning = nowSlot === 'morning';
-        openBlocks.day = nowSlot === 'day';
-        openBlocks.night = nowSlot === 'night';
+        const zoneId = getCurrentZone(new Date()).id;
+        openBlocks.morning = zoneId === 'morning';
+        openBlocks.day = zoneId === 'day';
+        openBlocks.night = zoneId === 'night';
 
-        renderTimeStatus();
+        renderClockAndTimeline();
         renderRoutines();
-        renderGuides();
         renderMaint();
+        renderPhase();
         renderMemo();
-        renderHeatmap();
+        renderHistory();
       }
 
       initApp();
 
-      // Update clock & check date rollover every 30s
+      // Update live clock every second & detect date change
       setInterval(() => {
-        const currentKey = getTodayKey();
-        if (currentKey !== lastDateKey) {
-          lastDateKey = currentKey;
+        const key = getTodayKey();
+        if (key !== currentDayKey) {
+          currentDayKey = key;
           initApp();
         } else {
-          renderTimeStatus();
+          const now = new Date();
+          document.getElementById('live-clock').textContent = formatClock(now);
+          document.getElementById('live-zone').textContent = `現在の時間帯：${getCurrentZone(now).label}`;
         }
-      }, 30000);
+      }, 1000);
     })();
   </script>
 </body>
