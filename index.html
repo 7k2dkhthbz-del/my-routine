@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>コンディショニング</title>
-  <!-- ▼ アイコン設定（キャッシュ回避のため ?v=3 を付与。GitHub上の画像が icon.jpg の場合は icon.png を icon.jpg に書き換えてください） -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=3">
-  <link rel="icon" type="image/png" href="./icon.png?v=3">
-  <link rel="manifest" href="./manifest.json?v=3">
+  <!-- ▼ アイコン・PWA設定（キャッシュ回避のため ?v=4 を付与） -->
+  <link rel="apple-touch-icon" href="./icon.png?v=4">
+  <link rel="icon" type="image/png" href="./icon.png?v=4">
+  <link rel="manifest" href="./manifest.json?v=4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1055,7 +1055,7 @@
           <ul>
             <li><strong>ファイル名確認：</strong>GitHub上で小文字の <code>icon.png</code> になっているか確認（<code>.jpg</code> の場合は <code>&lt;head&gt;</code> 内を <code>icon.jpg</code> に変更）。</li>
             <li><strong>再追加手順：</strong>古いホーム画面アイコンを削除 → SafariでURLを開いて再読み込み → 共有から「ホーム画面に追加」。</li>
-            <li><strong>強キャッシュ回避：</strong>画像を変更した際は <code>?v=3</code> の数字を <code>?v=4</code> へ上げ、URL末尾に <code>?v=4</code> を付けて開くと確実に更新されます。</li>
+            <li><strong>強キャッシュ回避：</strong>画像を変更した際は <code>?v=4</code> の数字を <code>?v=5</code> へ上げ、URL末尾に <code>?v=5</code> を付けて開くと確実に更新されます。</li>
           </ul>
         </div>
       </article>
@@ -1080,6 +1080,17 @@
       <div class="section-label"><span>過去のメモ一覧</span></div>
       <section class="card">
         <div id="past-memo-list" class="past-memo-list"></div>
+      </section>
+
+      <div class="section-label"><span>プッシュ通知（7:00 / 13:00 / 21:00）</span></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="push-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：確認中...</div>
+        <input type="password" id="push-secret" placeholder="合言葉（API_SECRET）を入力" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;">
+        <div class="btn-row">
+          <button type="button" id="btn-push-on" class="btn btn-primary">通知をONにする</button>
+          <button type="button" id="btn-push-test" class="btn">テスト通知を送る</button>
+        </div>
+        <button type="button" id="btn-push-off" class="btn">通知をOFFにする</button>
       </section>
 
       <div class="section-label"><span>データ管理</span></div>
@@ -1686,6 +1697,126 @@
           document.getElementById('live-zone').textContent = `現在の時間帯：${getCurrentZone(now).label}`;
         }
       }, 1000);
+    })();
+  </script>
+
+  <!-- Web Push 通知設定スクリプト -->
+  <script>
+    (function () {
+      const WORKER_URL = 'https://conditioning-push.7k2dkhthbz.workers.dev';
+      const VAPID_PUBLIC_KEY = 'BCcAEFGBeZRCcf6oFsScC8EI1ItygZ7wCk8dLbrlRWUwolz5Zixezv8Sl7857d5rbAnBgWINUW6ILPkAbm-J7Zk';
+      const SECRET_KEY = 'conditioning_push_secret';
+
+      const statusEl = document.getElementById('push-status');
+      const secretEl = document.getElementById('push-secret');
+      const btnOn = document.getElementById('btn-push-on');
+      const btnTest = document.getElementById('btn-push-test');
+      const btnOff = document.getElementById('btn-push-off');
+
+      secretEl.value = localStorage.getItem(SECRET_KEY) || '';
+      secretEl.addEventListener('input', () => localStorage.setItem(SECRET_KEY, secretEl.value.trim()));
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+      }
+
+      async function getReg() {
+        return navigator.serviceWorker.register('./sw.js', { scope: './' });
+      }
+
+      async function refreshStatus() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          statusEl.textContent = '状態：ホーム画面から起動すると設定できます';
+          return;
+        }
+        try {
+          const reg = await getReg();
+          const sub = await reg.pushManager.getSubscription();
+          statusEl.textContent = sub
+            ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）'
+            : '状態：OFF';
+        } catch (e) {
+          statusEl.textContent = '状態：初期化エラー（' + e.message + '）';
+        }
+      }
+
+      btnOn.addEventListener('click', async () => {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          return alert('iPhone のホーム画面に追加したアイコンからアプリを開いて設定してください');
+        }
+        const secret = secretEl.value.trim();
+        if (!secret) return alert('先に合言葉（API_SECRET）を入力してください');
+
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') return alert('通知が許可されませんでした');
+
+          const reg = await getReg();
+          await navigator.serviceWorker.ready;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+            });
+          }
+
+          const res = await fetch(`${WORKER_URL}/subscribe`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
+            body: JSON.stringify(sub),
+          });
+          if (!res.ok) return alert('登録失敗（ステータス：' + res.status + '）合言葉やWorker設定を確認してください');
+          await refreshStatus();
+          alert('通知をONにしました！');
+        } catch (e) {
+          alert('エラー：' + e.message);
+        }
+      });
+
+      btnTest.addEventListener('click', async () => {
+        const secret = secretEl.value.trim();
+        if (!secret) return alert('合言葉を入力してください');
+        try {
+          const res = await fetch(`${WORKER_URL}/test`, {
+            method: 'POST',
+            headers: { 'X-App-Secret': secret },
+          });
+          if (!res.ok) {
+            const text = await res.text().catch(() => '');
+            alert('送信失敗（ステータス：' + res.status + '）' + (text ? '\n' + text : ''));
+          } else {
+            alert('テスト通知を送信しました');
+          }
+        } catch (e) {
+          alert('通信エラー：' + e.message);
+        }
+      });
+
+      btnOff.addEventListener('click', async () => {
+        const secret = secretEl.value.trim();
+        try {
+          if (!('serviceWorker' in navigator)) return alert('ホーム画面から起動して操作してください');
+          const reg = await getReg();
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) await sub.unsubscribe();
+          if (secret) {
+            await fetch(`${WORKER_URL}/unsubscribe`, {
+              method: 'POST',
+              headers: { 'X-App-Secret': secret },
+            }).catch(() => {});
+          }
+          await refreshStatus();
+          alert('通知をOFFにしました');
+        } catch (e) {
+          alert('エラー：' + e.message);
+        }
+      });
+
+      refreshStatus();
     })();
   </script>
 </body>
