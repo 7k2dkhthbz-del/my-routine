@@ -1082,7 +1082,7 @@
         <div id="past-memo-list" class="past-memo-list"></div>
       </section>
 
-      <div class="section-label"><span>プッシュ通知（7:00 / 13:00 / 21:00）</span></div>
+      <div class="section-label"><span>プッシュ通知（7:00 / 11:30 / 22:00）</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="push-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：確認中...</div>
         <input type="password" id="push-secret" placeholder="合言葉（API_SECRET）を入力" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;">
@@ -1134,8 +1134,8 @@
 
       const TIMELINE_ITEMS = [
         { id: 'tl1', time: '07:00', min: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', block: 'morning' },
-        { id: 'tl2', time: '13:00', min: 13 * 60, title: '昼チェック', desc: '固定昼食・サプリ・水分', block: 'day' },
-        { id: 'tl3', time: '21:00', min: 21 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', block: 'night' },
+        { id: 'tl2', time: '11:30', min: 11 * 60 + 30, title: '昼チェック', desc: '固定昼食・サプリ・水分', block: 'day' },
+        { id: 'tl3', time: '22:00', min: 22 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', block: 'night' },
         { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝目標', desc: '22:00画面切替・リラックス', block: 'night' }
       ];
 
@@ -1165,7 +1165,7 @@
         {
           id: 'day',
           title: '昼ブロック',
-          sub: '目安 13:00 | 11:00〜17:00',
+          sub: '目安 11:30 | 11:00〜17:00',
           items: [
             { id: 'd1', title: '昼食バランス', detail: '鶏むね・卵・魚・冷凍野菜・海藻を意識' },
             { id: 'd2', title: '昼サプリ摂取', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
@@ -1176,7 +1176,7 @@
         {
           id: 'night',
           title: '夜ブロック',
-          sub: '目安 21:00 | 17:00〜04:00',
+          sub: '目安 22:00 | 17:00〜04:00',
           items: [
             { id: 'n1', title: '入浴・洗顔', detail: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡' },
             { id: 'n2', title: '風呂上がり即保湿', detail: '白潤プレミアム→キュレル乳液→リップ' },
@@ -1815,6 +1815,31 @@
           alert('エラー：' + e.message);
         }
       });
+
+      async function syncMaintDates() {
+        const secret = secretEl.value.trim();
+        if (!secret) return;
+        try {
+          const raw = localStorage.getItem('conditioning_pwa_v3');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved.maintBrowDate && !saved.maintCutDate) return;
+          await fetch(`${WORKER_URL}/maintenance`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
+            body: JSON.stringify({
+              brow: saved.maintBrowDate || null,
+              cut: saved.maintCutDate || null,
+            }),
+          });
+        } catch (_) {}
+      }
+
+      ['btn-maint-brow', 'btn-maint-cut'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => setTimeout(syncMaintDates, 100));
+      });
+      syncMaintDates();
 
       refreshStatus();
     })();
