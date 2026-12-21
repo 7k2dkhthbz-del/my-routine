@@ -1,0 +1,16 @@
+{
+  "name": "コンディショニング",
+  "short_name": "コンディショニング",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.png?v=4",
+      "sizes": "180x180 512x512",
+      "type": "image/png"
+    }
+  ]
+}
