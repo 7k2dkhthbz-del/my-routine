@@ -4,24 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>コンディショニング</title>
-  <!-- ▼ アイコン・PWA設定（キャッシュ回避のため ?v=4 を付与） -->
   <link rel="apple-touch-icon" href="./icon.png?v=4">
   <link rel="icon" type="image/png" href="./icon.png?v=4">
   <link rel="manifest" href="./manifest.json?v=4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="コンディショニング">
-  <meta name="theme-color" id="themeColorMeta" content="#f1f5f9">
+  <meta name="theme-color" id="themeColorMeta" content="#070b14">
   <script>
     (function () {
       try {
         var s = JSON.parse(localStorage.getItem('conditioning_pwa_v3') || '{}');
-        if (s.theme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          var m = document.getElementById('themeColorMeta');
-          if (m) m.setAttribute('content', '#0f172a');
-        }
+        var theme = s.theme || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var m = document.getElementById('themeColorMeta');
+        if (m) m.setAttribute('content', theme === 'dark' ? '#070b14' : '#f1f5f9');
         var l = JSON.parse(localStorage.getItem('conditioning_lock_v1') || '{}');
         if (l.enabled && l.pinHash) {
           document.documentElement.classList.add('is-locked');
@@ -31,40 +29,54 @@
   </script>
   <style>
     :root {
+      /* Light Sport-Tech */
       --bg: #f1f5f9;
-      --surface: #ffffff;
+      --bg-grad: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.08), transparent 45%),
+                 radial-gradient(circle at 100% 10%, rgba(56, 189, 248, 0.08), transparent 40%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
       --surface-sub: #f8fafc;
       --ink: #0f172a;
       --ink-sub: #475569;
       --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #0f172a;
+      --line: rgba(15, 23, 42, 0.09);
+      --accent: #059669;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-glow: 0 0 18px rgba(16, 185, 129, 0.28);
       --accent-ink: #ffffff;
-      --now-bg: #f8fafc;
-      --now-border: #0f172a;
+      --now-bg: rgba(5, 150, 105, 0.06);
+      --now-border: #10b981;
       --danger: #dc2626;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     [data-theme="dark"] {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-sub: #0f172a;
+      /* Dark Sport-Tech (Midnight Navy + Emerald / Ice Blue) */
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.14), transparent 48%),
+                 radial-gradient(circle at 95% 15%, rgba(56, 189, 248, 0.10), transparent 42%);
+      --surface: rgba(17, 25, 40, 0.78);
+      --surface-solid: #111928;
+      --surface-sub: rgba(15, 23, 42, 0.65);
       --ink: #f8fafc;
       --ink-sub: #cbd5e1;
-      --muted: #94a3b8;
-      --line: #334155;
-      --accent: #f8fafc;
-      --accent-ink: #0f172a;
-      --now-bg: #1e293b;
-      --now-border: #cbd5e1;
+      --muted: #8b9bb4;
+      --line: rgba(148, 163, 184, 0.14);
+      --accent: #10b981;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: 0 0 22px rgba(16, 185, 129, 0.35);
+      --accent-ink: #04130e;
+      --now-bg: rgba(16, 185, 129, 0.09);
+      --now-border: rgba(16, 185, 129, 0.65);
       --danger: #f87171;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
     }
 
     * {
@@ -76,16 +88,18 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     body {
       padding-top: var(--safe-top);
-      padding-bottom: calc(76px + var(--safe-bottom));
+      padding-bottom: calc(82px + var(--safe-bottom));
     }
 
     html.is-locked,
@@ -106,6 +120,7 @@
       inset: 0;
       z-index: 200;
       background: var(--bg);
+      background-image: var(--bg-grad);
       color: var(--ink);
       display: none;
       flex-direction: column;
@@ -130,9 +145,9 @@
     }
 
     .lock-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--line);
       display: flex;
@@ -140,7 +155,9 @@
       justify-content: center;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
-      color: var(--ink);
+      color: var(--accent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
     .lock-title {
@@ -187,12 +204,13 @@
       border-radius: 999px;
       border: 2px solid var(--muted);
       background: transparent;
-      transition: all 0.12s ease;
+      transition: all 0.14s ease;
     }
 
     .pin-dot.filled {
       background: var(--accent);
       border-color: var(--accent);
+      box-shadow: var(--accent-glow);
     }
 
     .faceid-btn {
@@ -205,16 +223,17 @@
       margin-bottom: 18px;
       border-radius: var(--radius-md);
       border: none;
-      background: var(--accent);
-      color: var(--accent-ink);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130e;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: var(--accent-glow);
     }
 
     .faceid-btn:active {
-      opacity: 0.85;
-      transform: scale(0.99);
+      opacity: 0.88;
+      transform: scale(0.98);
     }
 
     .keypad {
@@ -243,7 +262,8 @@
     }
 
     .key-btn:active {
-      background: var(--line);
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
 
     .key-btn.key-sub {
@@ -263,22 +283,22 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: 16px 16px 24px;
+      padding: 16px 16px 28px;
     }
 
     /* Header */
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .header-title {
       margin: 0;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
 
@@ -300,21 +320,29 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--line);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
       box-shadow: var(--shadow);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .streak-pill.is-complete {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: var(--accent-glow);
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -328,6 +356,13 @@
 
     .icon-btn:active {
       opacity: 0.75;
+      transform: scale(0.95);
+    }
+
+    /* Glass Card Base */
+    .card, .clock-card, .routine-block, .guide-card, .tl-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     /* Live Clock Card */
@@ -345,36 +380,37 @@
     }
 
     .clock-time {
-      font-size: 28px;
-      font-weight: 700;
+      font-size: 30px;
+      font-weight: 800;
       line-height: 1.05;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
     }
 
     .clock-zone {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 5px;
-      font-weight: 500;
+      margin-top: 4px;
+      font-weight: 600;
     }
 
-    .btn-pill-dark {
+    .btn-pill-accent {
       padding: 10px 14px;
       border-radius: 999px;
       border: none;
-      background: var(--accent);
-      color: var(--accent-ink);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130e;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      box-shadow: var(--accent-glow);
     }
 
-    .btn-pill-dark:active {
+    .btn-pill-accent:active {
       opacity: 0.85;
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     /* Section Label */
@@ -382,8 +418,9 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.04em;
-      margin: 0 0 8px 2px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 4px 0 8px 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -405,16 +442,20 @@
     }
 
     .tl-card {
-      flex: 0 0 136px;
+      flex: 0 0 138px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 11px 12px;
       text-align: left;
       cursor: pointer;
       color: var(--ink);
       box-shadow: var(--shadow);
-      transition: border-color 0.2s, background-color 0.2s;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+    }
+
+    .tl-card:active {
+      transform: scale(0.98);
     }
 
     .tl-card.is-nearest {
@@ -431,22 +472,23 @@
 
     .tl-time {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
     .tl-badge {
       font-size: 9px;
-      font-weight: 700;
-      padding: 1px 6px;
+      font-weight: 800;
+      padding: 2px 6px;
       border-radius: 999px;
       background: var(--accent);
       color: var(--accent-ink);
+      letter-spacing: 0.04em;
     }
 
     .tl-title {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 2px;
     }
 
@@ -466,78 +508,114 @@
       box-shadow: var(--shadow);
     }
 
-    /* Progress */
-    .progress-head {
+    /* Progress Ring Card */
+    .ring-card-top {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
+      align-items: center;
+      gap: 18px;
     }
 
-    .progress-pct {
-      font-size: 26px;
-      font-weight: 700;
+    .ring-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 92px;
+      height: 92px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 8;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 22px;
+      font-weight: 800;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
-    .progress-pct small {
-      font-size: 13px;
-      font-weight: 600;
+    .ring-pct small {
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
-      margin-left: 2px;
     }
 
-    .progress-count {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
+    .ring-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ring-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .ring-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--line);
-      border-radius: 999px;
-      overflow: hidden;
+    .ring-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
-    .bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    /* Segmented Toggle */
+    /* 3-Mode Segmented Toggle */
     .seg-toggle {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
-      background: var(--bg);
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
       padding: 4px;
       border-radius: var(--radius-md);
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .seg-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     .seg-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--accent-glow);
     }
 
     /* Accordion Time Blocks */
@@ -583,12 +661,12 @@
 
     .block-title {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .now-badge {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--accent);
@@ -611,7 +689,7 @@
 
     .block-stat {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -631,7 +709,6 @@
     .block-body {
       display: none;
       border-top: 1px solid var(--line);
-      background: var(--surface);
     }
 
     .routine-block.is-open .block-body {
@@ -646,6 +723,11 @@
       padding: 13px 16px;
       border-bottom: 1px solid var(--line);
       cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .check-row:active {
+      background: var(--accent-soft);
     }
 
     .check-row:last-child {
@@ -661,15 +743,15 @@
     .check-box {
       width: 22px;
       height: 22px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 2px solid var(--muted);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       margin-top: 1px;
-      background: var(--surface);
-      transition: all 0.15s ease;
+      background: transparent;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .check-box svg {
@@ -677,13 +759,15 @@
       height: 13px;
       color: var(--accent-ink);
       opacity: 0;
-      transform: scale(0.7);
-      transition: all 0.15s ease;
+      transform: scale(0.5);
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .check-row input:checked + .check-box {
       background: var(--accent);
       border-color: var(--accent);
+      transform: scale(1.06);
+      box-shadow: var(--accent-glow);
     }
 
     .check-row input:checked + .check-box svg {
@@ -698,7 +782,7 @@
 
     .check-title {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
     }
 
@@ -763,11 +847,64 @@
       margin-bottom: 5px;
     }
 
+    /* Mini Timer (Morning Puffiness) */
+    .timer-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+    }
+
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .timer-step-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .timer-count {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .timer-step-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s linear;
+    }
+
     .maint-status {
       margin-top: 12px;
       padding: 12px;
       border-radius: var(--radius-md);
-      background: var(--bg);
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -790,6 +927,138 @@
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+
+    /* Condition Scores (Tab 3) */
+    .score-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      width: 68px;
+      flex-shrink: 0;
+    }
+
+    .score-dots {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .score-dot {
+      width: 32px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-sub);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .score-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--accent-glow);
+    }
+
+    /* Monthly Heatmap */
+    .heatmap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .hm-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .hm-wday {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hm-cell.is-empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .hm-cell.lv-1 {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--ink);
+    }
+
+    .hm-cell.lv-2 {
+      background: rgba(16, 185, 129, 0.52);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #ffffff;
+    }
+
+    .hm-cell.lv-3 {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--accent-glow);
+    }
+
+    .hm-cell.is-today {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 1px;
     }
 
     /* Memo & Log (Tab 3) */
@@ -802,20 +1071,21 @@
 
     .saved-badge {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       padding: 2px 8px;
       border-radius: 999px;
-      background: var(--bg);
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
     }
 
     .memo-area {
       width: 100%;
-      min-height: 120px;
+      min-height: 110px;
       padding: 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
-      background: var(--bg);
+      background: var(--surface-sub);
       color: var(--ink);
       font-family: inherit;
       font-size: 13px;
@@ -838,21 +1108,21 @@
 
     .hbar-row {
       display: grid;
-      grid-template-columns: 58px 1fr 42px;
+      grid-template-columns: 58px 1fr 40px 38px;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
 
     .hbar-date {
       color: var(--ink-sub);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .hbar-track {
-      height: 10px;
-      background: var(--bg);
+      height: 9px;
+      background: var(--surface-sub);
       border: 1px solid var(--line);
       border-radius: 999px;
       overflow: hidden;
@@ -860,7 +1130,7 @@
 
     .hbar-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       border-radius: 999px;
       transition: width 0.25s ease;
     }
@@ -869,6 +1139,13 @@
       text-align: right;
       font-weight: 700;
       color: var(--ink);
+    }
+
+    .hbar-score {
+      text-align: right;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-2);
     }
 
     .past-memo-list {
@@ -880,7 +1157,7 @@
     .past-memo-item {
       padding: 10px 12px;
       border-radius: var(--radius-md);
-      background: var(--bg);
+      background: var(--surface-sub);
       border: 1px solid var(--line);
     }
 
@@ -902,13 +1179,13 @@
     /* Buttons */
     .btn {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
-      background: var(--surface);
+      background: var(--surface-sub);
       color: var(--ink);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
     }
@@ -931,6 +1208,7 @@
 
     .btn:active {
       opacity: 0.8;
+      transform: scale(0.99);
     }
 
     /* Tabs */
@@ -942,13 +1220,15 @@
       display: block;
     }
 
-    /* Fixed Bottom Navigation */
+    /* Fixed Bottom Navigation (Glass) */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--line);
       padding-bottom: var(--safe-bottom);
       z-index: 40;
@@ -959,7 +1239,7 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      height: 58px;
+      height: 60px;
     }
 
     .nav-btn {
@@ -972,12 +1252,12 @@
       justify-content: center;
       gap: 3px;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .nav-btn.active {
-      color: var(--ink);
+      color: var(--accent);
     }
 
     .nav-btn svg {
@@ -991,17 +1271,18 @@
       top: calc(14px + var(--safe-top));
       left: 50%;
       transform: translate(-50%, -14px);
-      background: var(--ink);
-      color: var(--bg);
+      background: var(--accent);
+      color: var(--accent-ink);
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
       z-index: 260;
       white-space: nowrap;
+      box-shadow: var(--accent-glow);
     }
 
     .toast.show {
@@ -1012,7 +1293,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1027,16 +1310,17 @@
     .modal-box {
       width: 100%;
       max-width: 320px;
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 18px;
+      box-shadow: var(--shadow);
     }
 
     .modal-title {
       margin: 0 0 6px;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .modal-desc {
@@ -1058,7 +1342,7 @@
   <div id="lock-screen" class="lock-screen" aria-modal="true" role="dialog">
     <div class="lock-inner">
       <div class="lock-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
@@ -1073,7 +1357,7 @@
       <p id="lock-error" class="lock-error"></p>
 
       <button type="button" id="btn-faceid-unlock" class="faceid-btn" style="display:none;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
           <path d="M9 10v1"/><path d="M15 10v1"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
         </svg>
@@ -1120,7 +1404,7 @@
         <p id="header-date" class="header-date">----年--月--日 (-)</p>
       </div>
       <div class="header-right">
-        <div class="streak-pill" title="100%達成の連続日数">
+        <div id="streak-pill" class="streak-pill" title="100%達成の連続日数">
           <span>連続</span>
           <span id="streak-count">0</span>
           <span>日</span>
@@ -1141,7 +1425,7 @@
           <div id="live-clock" class="clock-time">--:--</div>
           <div id="live-zone" class="clock-zone">現在の時間帯：--</div>
         </div>
-        <button type="button" id="btn-jump-now" class="btn-pill-dark">今の時間帯へ移動</button>
+        <button type="button" id="btn-jump-now" class="btn-pill-accent">今の時間帯へ</button>
       </section>
 
       <!-- Timeline Guide -->
@@ -1150,19 +1434,35 @@
       </div>
       <div id="timeline-row" class="timeline-row"></div>
 
-      <!-- Daily Progress Card -->
+      <!-- Daily Progress Ring Card -->
       <section class="card">
-        <div class="progress-head">
-          <div class="progress-pct"><span id="overall-pct">0</span><small>%</small></div>
-          <div class="progress-count"><span id="overall-done">0</span> / <span id="overall-total">13</span> 項目完了</div>
-        </div>
-        <div class="bar-track">
-          <div id="overall-bar" class="bar-fill"></div>
+        <div class="ring-card-top">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 92 92">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="46" cy="46" r="38"/>
+              <circle id="ring-fill" class="ring-fill" cx="46" cy="46" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct"><span id="overall-pct">0</span><small>%</small></div>
+            </div>
+          </div>
+          <div class="ring-meta">
+            <div class="ring-title">今日のコンディション進捗</div>
+            <div class="ring-count"><span id="overall-done">0</span> / <span id="overall-total">13</span> 項目完了</div>
+            <div id="ring-status-msg" class="ring-sub">今の時間帯から進めよう</div>
+          </div>
         </div>
 
         <div class="seg-toggle">
-          <button type="button" class="seg-btn" data-mode="weekday">平日 (時短・ミルク+櫛)</button>
-          <button type="button" class="seg-btn" data-mode="weekend">休日 (ワックス手順)</button>
+          <button type="button" class="seg-btn" data-mode="weekday">平日</button>
+          <button type="button" class="seg-btn" data-mode="weekend">休日</button>
+          <button type="button" class="seg-btn" data-mode="match">試合・遠征</button>
         </div>
       </section>
 
@@ -1194,10 +1494,37 @@
         </div>
       </section>
 
-      <div class="section-label"><span>クイックガイド</span></div>
+      <div class="section-label"><span>クイックガイド＆タイマー</span></div>
+
+      <!-- Morning Puffiness Guide + Mini Timer -->
+      <article class="guide-card is-open">
+        <button type="button" class="guide-head">
+          <span>朝3分むくみ抜き＆冷水タイマー</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <div class="timer-box">
+            <div class="timer-top">
+              <span id="timer-step-name" class="timer-step-name">1/7 鎖骨ほぐし（左）</span>
+              <span id="timer-count" class="timer-count">10s</span>
+            </div>
+            <div id="timer-step-sub" class="timer-step-sub">くぼみを内から外へ軽く流す（摩擦NG）</div>
+            <div class="timer-bar"><div id="timer-bar-fill" class="timer-bar-fill"></div></div>
+            <div class="btn-row">
+              <button type="button" id="btn-timer-toggle" class="btn btn-primary">スタート</button>
+              <button type="button" id="btn-timer-reset" class="btn">リセット</button>
+            </div>
+          </div>
+          <ul style="margin-top:12px;">
+            <li><strong>鎖骨→耳周り：</strong>鎖骨のくぼみを内から外へ各10秒、耳の付け根を小さく回して15秒（摩擦NG）。</li>
+            <li><strong>眉間リリース：</strong>眉上を軽く押さえ、おでこにシワを寄せずに目を大きく開く→脱力（25秒）。</li>
+            <li><strong>咬筋ほぐし→冷水：</strong>口を半開きにして頬の奥を円を描くように各20秒ゆるめ、冷水30秒で引き締める。</li>
+          </ul>
+        </div>
+      </article>
 
       <!-- 6:4 Dry Guide -->
-      <article class="guide-card is-open">
+      <article class="guide-card">
         <button type="button" class="guide-head">
           <span>6:4ドライ手順</span>
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1226,21 +1553,6 @@
         </div>
       </article>
 
-      <!-- Morning Puffiness Guide -->
-      <article class="guide-card">
-        <button type="button" class="guide-head">
-          <span>朝3分むくみ抜き＆冷水仕上げ</span>
-          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="guide-body">
-          <ul>
-            <li><strong>鎖骨→耳周り：</strong>鎖骨のくぼみを内から外へ各10秒、耳の付け根を小さく回して15秒（摩擦NG、軽く触れる程度）。</li>
-            <li><strong>眉間リリース：</strong>眉上を軽く押さえ、おでこにシワを寄せずに目を大きく開く→脱力（5〜8回）。</li>
-            <li><strong>咬筋ほぐし→冷水：</strong>口を半開きにして頬の奥を円を描くように各20秒ゆるめ、最後に冷水15〜30秒で引き締める。</li>
-          </ul>
-        </div>
-      </article>
-
       <!-- Icon Cache Check Guide -->
       <article class="guide-card">
         <button type="button" class="guide-head">
@@ -1249,9 +1561,9 @@
         </button>
         <div class="guide-body">
           <ul>
-            <li><strong>ファイル名確認：</strong>GitHub上で小文字の <code>icon.png</code> になっているか確認（<code>.jpg</code> の場合は <code>&lt;head&gt;</code> 内を <code>icon.jpg</code> に変更）。</li>
+            <li><strong>ファイル名確認：</strong>GitHub上で小文字の <code>icon.png</code> になっているか確認。</li>
             <li><strong>再追加手順：</strong>古いホーム画面アイコンを削除 → SafariでURLを開いて再読み込み → 共有から「ホーム画面に追加」。</li>
-            <li><strong>強キャッシュ回避：</strong>画像を変更した際は <code>?v=4</code> の数字を <code>?v=5</code> へ上げ、URL末尾に <code>?v=5</code> を付けて開くと確実に更新されます。</li>
+            <li><strong>強キャッシュ回避：</strong>画像を変更した際は <code>?v=4</code> を <code>?v=5</code> へ上げると確実に更新されます。</li>
           </ul>
         </div>
       </article>
@@ -1259,16 +1571,68 @@
 
     <!-- Tab 3: メモ・履歴 -->
     <main id="pane-log" class="tab-pane">
+      <div class="section-label"><span>今日の体調スコア（1タップ記録）</span></div>
+      <section class="card">
+        <div class="score-list">
+          <div class="score-row" data-score-key="sleep">
+            <span class="score-label">睡眠の質</span>
+            <div class="score-dots">
+              <button type="button" class="score-dot" data-val="1">1</button>
+              <button type="button" class="score-dot" data-val="2">2</button>
+              <button type="button" class="score-dot" data-val="3">3</button>
+              <button type="button" class="score-dot" data-val="4">4</button>
+              <button type="button" class="score-dot" data-val="5">5</button>
+            </div>
+          </div>
+          <div class="score-row" data-score-key="fatigue">
+            <span class="score-label">体の軽さ</span>
+            <div class="score-dots">
+              <button type="button" class="score-dot" data-val="1">1</button>
+              <button type="button" class="score-dot" data-val="2">2</button>
+              <button type="button" class="score-dot" data-val="3">3</button>
+              <button type="button" class="score-dot" data-val="4">4</button>
+              <button type="button" class="score-dot" data-val="5">5</button>
+            </div>
+          </div>
+          <div class="score-row" data-score-key="skin">
+            <span class="score-label">肌・髪調子</span>
+            <div class="score-dots">
+              <button type="button" class="score-dot" data-val="1">1</button>
+              <button type="button" class="score-dot" data-val="2">2</button>
+              <button type="button" class="score-dot" data-val="3">3</button>
+              <button type="button" class="score-dot" data-val="4">4</button>
+              <button type="button" class="score-dot" data-val="5">5</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div class="section-label"><span>今日のコンディションメモ</span></div>
       <section class="card">
         <div class="memo-header">
-          <span id="memo-date-label" style="font-size:12px;font-weight:600;color:var(--ink-sub);">--</span>
+          <span id="memo-date-label" style="font-size:12px;font-weight:700;color:var(--ink-sub);">--</span>
           <span id="memo-saved" class="saved-badge">自動保存</span>
         </div>
         <textarea id="daily-memo" class="memo-area" placeholder="肌・髪・睡眠・体調・左足の状態など（入力と同時に自動保存）"></textarea>
       </section>
 
-      <div class="section-label"><span>直近7日間の達成率</span></div>
+      <div class="section-label"><span>月間ヒートマップ</span></div>
+      <section class="card">
+        <div class="heatmap-head">
+          <span id="heatmap-month-label">----年--月</span>
+          <div class="heatmap-legend">
+            <span>少</span>
+            <span class="hm-dot" style="background:var(--surface-sub);border:1px solid var(--line);"></span>
+            <span class="hm-dot" style="background:rgba(16,185,129,0.25);"></span>
+            <span class="hm-dot" style="background:rgba(16,185,129,0.55);"></span>
+            <span class="hm-dot" style="background:var(--accent);"></span>
+            <span>100%</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="heatmap-grid"></div>
+      </section>
+
+      <div class="section-label"><span>直近7日間の達成率 ＆ 体調平均</span></div>
       <section class="card">
         <div id="history-bars" class="history-bars"></div>
       </section>
@@ -1294,7 +1658,7 @@
       <div class="section-label"><span>プッシュ通知（7:00 / 11:30 / 22:00）</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="push-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：確認中...</div>
-        <input type="password" id="push-secret" placeholder="合言葉（API_SECRET）を入力" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;">
+        <input type="password" id="push-secret" placeholder="合言葉（API_SECRET）を入力" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-sub);color:var(--ink);font-size:13px;">
         <div class="btn-row">
           <button type="button" id="btn-push-on" class="btn btn-primary">通知をONにする</button>
           <button type="button" id="btn-push-test" class="btn">テスト通知を送る</button>
@@ -1340,6 +1704,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'conditioning_pwa_v3';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 38;
 
       const TIMELINE_ITEMS = [
         { id: 'tl1', time: '07:00', min: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', block: 'morning' },
@@ -1354,19 +1719,21 @@
           title: '朝ブロック',
           sub: '目安 07:00 | 04:00〜11:00',
           items: [
-            { id: 'm1', title: 'コップ1杯の水＋朝日・栄養補給', detail: 'ソイプロテイン・食物繊維・ロディオラ' },
+            { id: 'm1', title: 'コップ1杯の水＋朝日・栄養補給', detail: { weekday: 'ソイプロテイン・食物繊維・ロディオラ', weekend: 'ソイプロテイン・食物繊維・ロディオラ', match: '水＋消化の良い炭水化物・プロテイン・ロディオラ' } },
             { id: 'm2', title: 'むくみ抜き3分＆冷水仕上げ', detail: '鎖骨・耳周り・咬筋ほぐし→15〜30秒冷水' },
             { id: 'm3', title: '洗顔・保湿', detail: 'キュレル泡洗顔→白潤プレミアム化粧水→キュレル乳液' },
-            { id: 'm4', title: '保護ケア', detail: 'スキンアクアUVジェル・ニベアメンリップ' },
+            { id: 'm4', title: '保護ケア', detail: { weekday: 'スキンアクアUVジェル・ニベアメンリップ', weekend: 'スキンアクアUVジェル・ニベアメンリップ', match: 'UVジェル重ね塗り（首・耳後ろも）・リップ' } },
             {
               id: 'm5',
               title: {
                 weekday: '時短ヘア整え',
-                weekend: 'ヘアセット'
+                weekend: 'ヘアセット',
+                match: '崩れ防止ヘア整え'
               },
               detail: {
                 weekday: 'エルジューダ エマルジョン+と櫛で6:4に整える',
-                weekend: '6:4ドライ＋デューサー3番 枝豆1〜1.5粒でセット'
+                weekend: '6:4ドライ＋デューサー3番 枝豆1〜1.5粒でセット',
+                match: '視界確保優先でエルジューダ＋櫛でシンプルに6:4'
               }
             }
           ]
@@ -1376,10 +1743,10 @@
           title: '昼ブロック',
           sub: '目安 11:30 | 11:00〜17:00',
           items: [
-            { id: 'd1', title: '昼食バランス', detail: '鶏むね・卵・魚・冷凍野菜・海藻を意識' },
+            { id: 'd1', title: { weekday: '昼食バランス', weekend: '昼食バランス', match: '試合間・遠征の補食' }, detail: { weekday: '鶏むね・卵・魚・冷凍野菜・海藻を意識', weekend: '鶏むね・卵・魚・冷凍野菜・海藻を意識', match: 'おにぎり・バナナ・ゼリー等で消化よくエネルギー補給' } },
             { id: 'd2', title: '昼サプリ摂取', detail: 'ビタミンD・クレアチン・プロバイオティクス' },
-            { id: 'd3', title: '水分補給チェック', detail: '乾燥・むくみ対策でこまめに飲む' },
-            { id: 'd4', title: '姿勢リセット＆屋外対策', detail: '汗・UVケア確認' }
+            { id: 'd3', title: '水分補給チェック', detail: { weekday: '乾燥・むくみ対策でこまめに飲む', weekend: '乾燥・むくみ対策でこまめに飲む', match: '電解質・スポーツドリンクも併用してこまめに補給' } },
+            { id: 'd4', title: '姿勢リセット＆屋外対策', detail: { weekday: '汗・UVケア確認', weekend: '汗・UVケア確認', match: '日焼け止め塗り直し・ウェア着替え・ストレッチ' } }
           ]
         },
         {
@@ -1387,10 +1754,10 @@
           title: '夜ブロック',
           sub: '目安 22:00 | 17:00〜04:00',
           items: [
-            { id: 'n1', title: '入浴・洗顔', detail: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡' },
+            { id: 'n1', title: '入浴・洗顔', detail: { weekday: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡', weekend: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡', match: '湯船 or 交代浴で疲労抜き／UV落とし丁寧に洗顔' } },
             { id: 'n2', title: '風呂上がり即保湿', detail: '白潤プレミアム→キュレル乳液→リップ' },
             { id: 'n3', title: '夜のヘアケア＆8割ドライ', detail: 'エルジューダ＋櫛で6:4に分けサイド押さえ→冷風固定' },
-            { id: 'n4', title: 'リカバリー＆就寝準備', detail: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝' }
+            { id: 'n4', title: 'リカバリー＆就寝準備', detail: { weekday: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', weekend: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', match: 'ストレッチ・アシュワガンダ・翌日準備して早め就寝' } }
           ]
         }
       ];
@@ -1444,7 +1811,7 @@
 
       function defaultState() {
         return {
-          theme: 'light',
+          theme: 'dark',
           maintBrowDate: null,
           maintCutDate: null,
           days: {}
@@ -1476,9 +1843,11 @@
           state.days[key] = {
             mode: isWeekendDay(new Date()) ? 'weekend' : 'weekday',
             checks: {},
-            memo: ''
+            memo: '',
+            scores: {}
           };
         }
+        if (!state.days[key].scores) state.days[key].scores = {};
         return state.days[key];
       }
 
@@ -1487,7 +1856,7 @@
         document.documentElement.setAttribute('data-theme', state.theme);
         const metaTheme = document.getElementById('themeColorMeta');
         if (metaTheme) {
-          metaTheme.setAttribute('content', isDark ? '#0f172a' : '#f1f5f9');
+          metaTheme.setAttribute('content', isDark ? '#070b14' : '#f1f5f9');
         }
         const icon = document.getElementById('theme-icon');
         if (isDark) {
@@ -1635,8 +2004,8 @@
 
           block.items.forEach(item => {
             const checked = !!rec.checks[item.id];
-            const title = typeof item.title === 'object' ? item.title[rec.mode] : item.title;
-            const detail = typeof item.detail === 'object' ? item.detail[rec.mode] : item.detail;
+            const title = typeof item.title === 'object' ? (item.title[rec.mode] || item.title.weekday) : item.title;
+            const detail = typeof item.detail === 'object' ? (item.detail[rec.mode] || item.detail.weekday) : item.detail;
             const row = document.createElement('label');
             row.className = 'check-row';
             row.innerHTML = `
@@ -1658,6 +2027,7 @@
               renderRoutines();
               renderClockAndTimeline();
               renderHistory();
+              renderHeatmap();
             });
             body.appendChild(row);
           });
@@ -1671,7 +2041,20 @@
         document.getElementById('overall-pct').textContent = pct;
         document.getElementById('overall-done').textContent = totalDone;
         document.getElementById('overall-total').textContent = TOTAL_ITEMS;
-        document.getElementById('overall-bar').style.width = `${pct}%`;
+
+        const ringFill = document.getElementById('ring-fill');
+        const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+        ringFill.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
+        ringFill.style.strokeDashoffset = offset.toFixed(2);
+
+        const streakPill = document.getElementById('streak-pill');
+        streakPill.classList.toggle('is-complete', pct === 100);
+
+        const msgEl = document.getElementById('ring-status-msg');
+        if (pct === 100) msgEl.textContent = 'コンプリート！最高の仕上がり';
+        else if (pct >= 70) msgEl.textContent = 'あと少しで100%達成';
+        else if (pct >= 30) msgEl.textContent = 'いいペースで進行中';
+        else msgEl.textContent = '今の時間帯から進めよう';
       }
 
       // テーマ切替
@@ -1681,7 +2064,7 @@
         applyTheme();
       });
 
-      // 平日・休日モード切替
+      // 3モード切替
       document.querySelectorAll('.seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           getDayRecord().mode = btn.dataset.mode;
@@ -1697,6 +2080,69 @@
         });
       });
 
+      // 朝3分むくみ抜き＆冷水タイマー
+      const TIMER_STEPS = [
+        { name: '1/7 鎖骨ほぐし（左）', sec: 10, sub: 'くぼみを内から外へ軽く流す（摩擦NG）' },
+        { name: '2/7 鎖骨ほぐし（右）', sec: 10, sub: 'くぼみを内から外へ軽く流す（摩擦NG）' },
+        { name: '3/7 耳周りほぐし', sec: 15, sub: '耳の付け根を小さく回してゆるめる' },
+        { name: '4/7 眉間リリース', sec: 25, sub: '眉上を軽く押さえ、目を大きく開く→脱力' },
+        { name: '5/7 咬筋ほぐし（左）', sec: 20, sub: '口を半開きにして頬の奥を円を描くように' },
+        { name: '6/7 咬筋ほぐし（右）', sec: 20, sub: '口を半開きにして頬の奥を円を描くように' },
+        { name: '7/7 冷水仕上げ', sec: 30, sub: '冷水で引き締めて完了！' }
+      ];
+      let timerIdx = 0;
+      let timerRem = TIMER_STEPS[0].sec;
+      let timerId = null;
+
+      function renderTimerUI() {
+        const step = TIMER_STEPS[timerIdx];
+        document.getElementById('timer-step-name').textContent = step.name;
+        document.getElementById('timer-step-sub').textContent = step.sub;
+        document.getElementById('timer-count').textContent = `${timerRem}s`;
+        const pct = ((step.sec - timerRem) / step.sec) * 100;
+        document.getElementById('timer-bar-fill').style.width = `${pct}%`;
+        document.getElementById('btn-timer-toggle').textContent = timerId ? '一時停止' : 'スタート';
+      }
+
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          renderTimerUI();
+          return;
+        }
+        timerId = setInterval(() => {
+          timerRem--;
+          if (timerRem <= 0) {
+            if (navigator.vibrate) navigator.vibrate(120);
+            timerIdx++;
+            if (timerIdx >= TIMER_STEPS.length) {
+              clearInterval(timerId);
+              timerId = null;
+              timerIdx = 0;
+              timerRem = TIMER_STEPS[0].sec;
+              renderTimerUI();
+              showToast('むくみ抜き＆冷水仕上げ完了！');
+              return;
+            }
+            timerRem = TIMER_STEPS[timerIdx].sec;
+          }
+          renderTimerUI();
+        }, 1000);
+        renderTimerUI();
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        timerIdx = 0;
+        timerRem = TIMER_STEPS[0].sec;
+        renderTimerUI();
+      });
+
+      // メンテトラッカー
       function renderMaintItem(dateStr, cycleDays, lastId, nextId) {
         const lastEl = document.getElementById(lastId);
         const nextEl = document.getElementById(nextId);
@@ -1742,7 +2188,33 @@
         showToast('カット・調整を記録しました');
       });
 
-      // Tab 3: Memo & History
+      // Tab 3: 1タップ体調スコア
+      function renderScores() {
+        const scores = getDayRecord().scores || {};
+        document.querySelectorAll('.score-row').forEach(row => {
+          const key = row.dataset.scoreKey;
+          const val = scores[key] || 0;
+          row.querySelectorAll('.score-dot').forEach(btn => {
+            btn.classList.toggle('active', Number(btn.dataset.val) === val);
+          });
+        });
+      }
+
+      document.querySelectorAll('.score-row').forEach(row => {
+        const key = row.dataset.scoreKey;
+        row.querySelectorAll('.score-dot').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rec = getDayRecord();
+            const v = Number(btn.dataset.val);
+            rec.scores[key] = rec.scores[key] === v ? 0 : v;
+            saveState();
+            renderScores();
+            renderHistory();
+          });
+        });
+      });
+
+      // Tab 3: Memo
       const memoEl = document.getElementById('daily-memo');
       const savedBadge = document.getElementById('memo-saved');
       let memoSaveTimer = null;
@@ -1763,6 +2235,52 @@
         }, 350);
       });
 
+      // Tab 3: Monthly Heatmap
+      function renderHeatmap() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const todayDate = now.getDate();
+
+        document.getElementById('heatmap-month-label').textContent = `${year}年${month + 1}月`;
+        const grid = document.getElementById('heatmap-grid');
+        grid.innerHTML = '';
+
+        ['日', '月', '火', '水', '木', '金', '土'].forEach(w => {
+          const el = document.createElement('div');
+          el.className = 'hm-wday';
+          el.textContent = w;
+          grid.appendChild(el);
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'hm-cell is-empty';
+          grid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= lastDate; d++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const rec = state.days[key];
+          const done = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
+          const pct = Math.round((done / TOTAL_ITEMS) * 100);
+
+          let lv = '';
+          if (pct >= 100) lv = 'lv-3';
+          else if (pct >= 50) lv = 'lv-2';
+          else if (pct > 0) lv = 'lv-1';
+
+          const cell = document.createElement('div');
+          cell.className = `hm-cell ${lv} ${d === todayDate ? 'is-today' : ''}`;
+          cell.textContent = d;
+          grid.appendChild(cell);
+        }
+      }
+
+      // Tab 3: 7-day History & Past Memos
       function renderHistory() {
         const barsEl = document.getElementById('history-bars');
         const memoListEl = document.getElementById('past-memo-list');
@@ -1780,12 +2298,22 @@
           const pct = Math.round((done / TOTAL_ITEMS) * 100);
           const label = i === 0 ? '今日' : `${d.getMonth() + 1}/${d.getDate()}(${daysJp[d.getDay()]})`;
 
+          let scoreTxt = '--';
+          if (rec && rec.scores) {
+            const vals = ['sleep', 'fatigue', 'skin'].map(k => rec.scores[k]).filter(v => v > 0);
+            if (vals.length > 0) {
+              const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+              scoreTxt = `★${avg.toFixed(1)}`;
+            }
+          }
+
           const row = document.createElement('div');
           row.className = 'hbar-row';
           row.innerHTML = `
             <span class="hbar-date">${label}</span>
             <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
             <span class="hbar-pct">${pct}%</span>
+            <span class="hbar-score">${scoreTxt}</span>
           `;
           barsEl.appendChild(row);
         }
@@ -1857,6 +2385,7 @@
           renderRoutines();
           renderClockAndTimeline();
           renderHistory();
+          renderHeatmap();
           showToast('今日のチェックをリセットしました');
         });
       });
@@ -1882,8 +2411,11 @@
 
         renderClockAndTimeline();
         renderRoutines();
+        renderTimerUI();
         renderMaint();
+        renderScores();
         renderMemo();
+        renderHeatmap();
         renderHistory();
       }
 
@@ -1925,7 +2457,7 @@
       const btnLockDisable = document.getElementById('btn-lock-disable');
 
       let lockState = loadLockState();
-      let lockMode = 'unlock'; // 'unlock' | 'setup1' | 'setup2'
+      let lockMode = 'unlock';
       let pinBuf = '';
       let firstSetupPin = '';
       let isCheckingPin = false;
@@ -2167,7 +2699,6 @@
 
       btnFaceIdUnlock.addEventListener('click', () => unlockWithFaceId(false));
 
-      // ロック画面の余白タップでも即 Face ID を起動
       lockScreenEl.addEventListener('click', (e) => {
         if (lockMode !== 'unlock' || !lockState.credId) return;
         if (e.target.closest('.keypad') || e.target.closest('#btn-faceid-unlock')) return;
@@ -2238,7 +2769,6 @@
         alert('アプリロックをOFFにしました');
       });
 
-      // 別アプリへ切り替え・画面ロック時に即座にロック／復帰時に自動起動を試みる
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           lockNow();
