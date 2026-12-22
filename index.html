@@ -13,6 +13,22 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="コンディショニング">
   <meta name="theme-color" id="themeColorMeta" content="#f1f5f9">
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('conditioning_pwa_v3') || '{}');
+        if (s.theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var m = document.getElementById('themeColorMeta');
+          if (m) m.setAttribute('content', '#0f172a');
+        }
+        var l = JSON.parse(localStorage.getItem('conditioning_lock_v1') || '{}');
+        if (l.enabled && l.pinHash) {
+          document.documentElement.classList.add('is-locked');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -70,6 +86,178 @@
     body {
       padding-top: var(--safe-top);
       padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    html.is-locked,
+    html.is-locked body {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    html.is-locked .app,
+    html.is-locked .bottom-nav {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      color: var(--ink);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+      touch-action: manipulation;
+    }
+
+    html.is-locked .lock-screen,
+    .lock-screen.is-setup {
+      display: flex;
+    }
+
+    .lock-inner {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .lock-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .lock-error {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      margin: 20px 0 22px;
+    }
+
+    .pin-dots.shake {
+      animation: pinShake 0.32s ease;
+    }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      transition: all 0.12s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .faceid-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .faceid-btn:active {
+      opacity: 0.85;
+      transform: scale(0.99);
+    }
+
+    .keypad {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 56px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .key-btn:active {
+      background: var(--line);
+    }
+
+    .key-btn.key-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .key-btn.key-empty {
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .app {
@@ -604,41 +792,6 @@
       border-color: var(--accent);
     }
 
-    /* Phase Selector */
-    .phase-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .phase-btn {
-      padding: 10px 6px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink-sub);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .phase-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    .phase-desc {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      font-size: 12px;
-      color: var(--ink-sub);
-    }
-
     /* Memo & Log (Tab 3) */
     .memo-header {
       display: flex;
@@ -847,7 +1000,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
-      z-index: 70;
+      z-index: 260;
       white-space: nowrap;
     }
 
@@ -900,6 +1053,49 @@
   </style>
 </head>
 <body>
+
+  <!-- Lock Screen Overlay (Face ID + 4桁PIN) -->
+  <div id="lock-screen" class="lock-screen" aria-modal="true" role="dialog">
+    <div class="lock-inner">
+      <div class="lock-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2 id="lock-title" class="lock-title">コンディショニング</h2>
+      <p id="lock-sub" class="lock-sub">Face ID または 4桁PINで解除</p>
+      <div id="pin-dots" class="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p id="lock-error" class="lock-error"></p>
+
+      <button type="button" id="btn-faceid-unlock" class="faceid-btn" style="display:none;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <path d="M9 10v1"/><path d="M15 10v1"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+        </svg>
+        <span>Face ID で解除</span>
+      </button>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" id="btn-lock-cancel" class="key-btn key-sub key-empty">閉じる</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" id="btn-key-del" class="key-btn key-sub" aria-label="1文字削除">⌫</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast">保存しました</div>
 
@@ -1082,6 +1278,19 @@
         <div id="past-memo-list" class="past-memo-list"></div>
       </section>
 
+      <div class="section-label"><span>アプリロック（Face ID / 4桁PIN・毎回すぐロック）</span></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="lock-settings-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：OFF</div>
+        <div class="btn-row">
+          <button type="button" id="btn-lock-set-pin" class="btn btn-primary">4桁PINを設定</button>
+          <button type="button" id="btn-lock-reg-faceid" class="btn">Face IDを登録</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-lock-test" class="btn">今すぐロック確認</button>
+          <button type="button" id="btn-lock-disable" class="btn btn-danger">ロックをOFFにする</button>
+        </div>
+      </section>
+
       <div class="section-label"><span>プッシュ通知（7:00 / 11:30 / 22:00）</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="push-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：確認中...</div>
@@ -1238,7 +1447,7 @@
           theme: 'light',
           maintBrowDate: null,
           maintCutDate: null,
-          days: {} // { 'YYYY-MM-DD': { mode: 'weekday'|'weekend', checks: {}, memo: '' } }
+          days: {}
         };
       }
 
@@ -1259,9 +1468,7 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // ignore storage errors
-        }
+        } catch (e) {}
       }
 
       function getDayRecord(key = getTodayKey()) {
@@ -1327,7 +1534,6 @@
           if (done >= TOTAL_ITEMS) {
             streak++;
           } else if (i === 0) {
-            // Today not finished yet; keep checking from yesterday
             continue;
           } else {
             break;
@@ -1565,7 +1771,6 @@
 
         const daysJp = ['日', '月', '火', '水', '木', '金', '土'];
 
-        // 直近7日間の達成率バー
         for (let i = 0; i < 7; i++) {
           const d = new Date();
           d.setDate(d.getDate() - i);
@@ -1585,7 +1790,6 @@
           barsEl.appendChild(row);
         }
 
-        // 過去のメモ一覧（新しい順）
         const memoKeys = Object.keys(state.days)
           .filter(k => state.days[k] && (state.days[k].memo || '').trim() !== '')
           .sort((a, b) => b.localeCompare(a))
@@ -1685,7 +1889,6 @@
 
       initApp();
 
-      // Update live clock every second & detect date change
       setInterval(() => {
         const key = getTodayKey();
         if (key !== currentDayKey) {
@@ -1697,6 +1900,347 @@
           document.getElementById('live-zone').textContent = `現在の時間帯：${getCurrentZone(now).label}`;
         }
       }, 1000);
+    })();
+  </script>
+
+  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック） -->
+  <script>
+    (function () {
+      const LOCK_KEY = 'conditioning_lock_v1';
+
+      const lockScreenEl = document.getElementById('lock-screen');
+      const lockTitleEl = document.getElementById('lock-title');
+      const lockSubEl = document.getElementById('lock-sub');
+      const lockErrorEl = document.getElementById('lock-error');
+      const pinDotsWrap = document.getElementById('pin-dots');
+      const pinDots = Array.from(pinDotsWrap.querySelectorAll('.pin-dot'));
+      const btnFaceIdUnlock = document.getElementById('btn-faceid-unlock');
+      const btnLockCancel = document.getElementById('btn-lock-cancel');
+      const btnKeyDel = document.getElementById('btn-key-del');
+
+      const settingsStatusEl = document.getElementById('lock-settings-status');
+      const btnSetPin = document.getElementById('btn-lock-set-pin');
+      const btnRegFaceId = document.getElementById('btn-lock-reg-faceid');
+      const btnLockTest = document.getElementById('btn-lock-test');
+      const btnLockDisable = document.getElementById('btn-lock-disable');
+
+      let lockState = loadLockState();
+      let lockMode = 'unlock'; // 'unlock' | 'setup1' | 'setup2'
+      let pinBuf = '';
+      let firstSetupPin = '';
+      let isCheckingPin = false;
+      let isAuthenticating = false;
+
+      function loadLockState() {
+        try {
+          const raw = localStorage.getItem(LOCK_KEY);
+          if (!raw) return { enabled: false, pinHash: null, credId: null };
+          const parsed = JSON.parse(raw);
+          return {
+            enabled: !!parsed.enabled,
+            pinHash: parsed.pinHash || null,
+            credId: parsed.credId || null
+          };
+        } catch (e) {
+          return { enabled: false, pinHash: null, credId: null };
+        }
+      }
+
+      function saveLockState() {
+        try {
+          localStorage.setItem(LOCK_KEY, JSON.stringify(lockState));
+        } catch (e) {}
+      }
+
+      function b64urlFromBuf(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function b64urlToBuf(str) {
+        const pad = '='.repeat((4 - (str.length % 4)) % 4);
+        const base64 = (str + pad).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+      }
+
+      async function hashPin(pin) {
+        const data = new TextEncoder().encode('conditioning_pin_v1:' + pin);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function updateDots() {
+        pinDots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < pinBuf.length);
+        });
+      }
+
+      function triggerShake(msg) {
+        lockErrorEl.textContent = msg;
+        pinDotsWrap.classList.remove('shake');
+        void pinDotsWrap.offsetWidth;
+        pinDotsWrap.classList.add('shake');
+        setTimeout(() => {
+          pinBuf = '';
+          updateDots();
+          isCheckingPin = false;
+        }, 360);
+      }
+
+      function renderLockSettings() {
+        if (!lockState.enabled || !lockState.pinHash) {
+          settingsStatusEl.textContent = '状態：OFF（未設定）';
+          btnSetPin.textContent = '4桁PINを設定';
+          btnRegFaceId.textContent = 'Face IDを登録';
+        } else if (lockState.credId) {
+          settingsStatusEl.textContent = '状態：ON（Face ID ＋ 4桁PIN / 毎回すぐロック）';
+          btnSetPin.textContent = '4桁PINを変更';
+          btnRegFaceId.textContent = 'Face IDを再登録';
+        } else {
+          settingsStatusEl.textContent = '状態：ON（4桁PINのみ / Face ID未登録）';
+          btnSetPin.textContent = '4桁PINを変更';
+          btnRegFaceId.textContent = 'Face IDを登録';
+        }
+      }
+
+      function renderLockScreen() {
+        updateDots();
+        if (lockMode === 'unlock') {
+          lockTitleEl.textContent = 'コンディショニング';
+          lockSubEl.textContent = lockState.credId
+            ? 'Face ID または 4桁PINで解除'
+            : '4桁PINを入力して解除';
+          btnFaceIdUnlock.style.display = lockState.credId ? 'inline-flex' : 'none';
+          btnLockCancel.classList.add('key-empty');
+        } else if (lockMode === 'setup1') {
+          lockTitleEl.textContent = '4桁PINを設定';
+          lockSubEl.textContent = '新しい4桁の数字を入力してください';
+          btnFaceIdUnlock.style.display = 'none';
+          btnLockCancel.classList.remove('key-empty');
+        } else if (lockMode === 'setup2') {
+          lockTitleEl.textContent = '4桁PINを確認';
+          lockSubEl.textContent = '確認のためもう一度入力してください';
+          btnFaceIdUnlock.style.display = 'none';
+          btnLockCancel.classList.remove('key-empty');
+        }
+      }
+
+      function lockNow() {
+        if (!lockState.enabled || !lockState.pinHash || isAuthenticating) return;
+        lockMode = 'unlock';
+        pinBuf = '';
+        firstSetupPin = '';
+        lockErrorEl.textContent = '';
+        isCheckingPin = false;
+        lockScreenEl.classList.remove('is-setup');
+        document.documentElement.classList.add('is-locked');
+        renderLockScreen();
+      }
+
+      function unlockNow() {
+        pinBuf = '';
+        firstSetupPin = '';
+        lockErrorEl.textContent = '';
+        isCheckingPin = false;
+        lockScreenEl.classList.remove('is-setup');
+        document.documentElement.classList.remove('is-locked');
+        updateDots();
+      }
+
+      function openPinSetup() {
+        lockMode = 'setup1';
+        pinBuf = '';
+        firstSetupPin = '';
+        lockErrorEl.textContent = '';
+        isCheckingPin = false;
+        lockScreenEl.classList.add('is-setup');
+        renderLockScreen();
+      }
+
+      async function handlePinComplete() {
+        isCheckingPin = true;
+        if (lockMode === 'unlock') {
+          try {
+            const h = await hashPin(pinBuf);
+            if (h === lockState.pinHash) {
+              unlockNow();
+            } else {
+              triggerShake('PINが違います');
+            }
+          } catch (e) {
+            triggerShake('認証エラーが発生しました');
+          }
+          return;
+        }
+
+        if (lockMode === 'setup1') {
+          firstSetupPin = pinBuf;
+          pinBuf = '';
+          lockMode = 'setup2';
+          lockErrorEl.textContent = '';
+          isCheckingPin = false;
+          renderLockScreen();
+          return;
+        }
+
+        if (lockMode === 'setup2') {
+          if (pinBuf !== firstSetupPin) {
+            firstSetupPin = '';
+            lockMode = 'setup1';
+            triggerShake('一致しませんでした。最初から入力してください');
+            setTimeout(renderLockScreen, 380);
+            return;
+          }
+          try {
+            lockState.pinHash = await hashPin(pinBuf);
+            lockState.enabled = true;
+            saveLockState();
+            unlockNow();
+            renderLockSettings();
+            alert('4桁PINを設定しました。続けて「Face IDを登録」を押すとFace IDも使えます。');
+          } catch (e) {
+            triggerShake('保存に失敗しました');
+          }
+        }
+      }
+
+      document.querySelectorAll('.key-btn[data-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isCheckingPin || pinBuf.length >= 4) return;
+          lockErrorEl.textContent = '';
+          pinBuf += btn.dataset.key;
+          updateDots();
+          if (pinBuf.length === 4) {
+            handlePinComplete();
+          }
+        });
+      });
+
+      btnKeyDel.addEventListener('click', () => {
+        if (isCheckingPin || pinBuf.length === 0) return;
+        pinBuf = pinBuf.slice(0, -1);
+        updateDots();
+      });
+
+      btnLockCancel.addEventListener('click', () => {
+        if (lockMode === 'unlock') return;
+        unlockNow();
+      });
+
+      async function unlockWithFaceId() {
+        if (!lockState.credId) return;
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          lockErrorEl.textContent = 'この環境ではFace IDを利用できません。4桁PINで解除してください';
+          return;
+        }
+        lockErrorEl.textContent = '';
+        isAuthenticating = true;
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              rpId: window.location.hostname,
+              allowCredentials: [{
+                id: b64urlToBuf(lockState.credId),
+                type: 'public-key',
+                transports: ['internal']
+              }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          if (assertion) {
+            unlockNow();
+          }
+        } catch (e) {
+          lockErrorEl.textContent = 'Face IDを完了できませんでした。もう一度押すか4桁PINを入力してください';
+        } finally {
+          setTimeout(() => { isAuthenticating = false; }, 500);
+        }
+      }
+
+      btnFaceIdUnlock.addEventListener('click', unlockWithFaceId);
+
+      btnSetPin.addEventListener('click', openPinSetup);
+
+      btnRegFaceId.addEventListener('click', async () => {
+        if (!lockState.enabled || !lockState.pinHash) {
+          return alert('先に「4桁PINを設定」を完了してからFace IDを登録してください');
+        }
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          return alert('このブラウザではFace ID登録に対応していません');
+        }
+        isAuthenticating = true;
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'コンディショニング', id: window.location.hostname },
+              user: {
+                id: userId,
+                name: 'conditioning-user',
+                displayName: 'コンディショニング'
+              },
+              pubKeyCredParams: [
+                { alg: -7, type: 'public-key' },
+                { alg: -257, type: 'public-key' }
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required',
+                residentKey: 'preferred'
+              },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            lockState.credId = b64urlFromBuf(cred.rawId);
+            saveLockState();
+            renderLockSettings();
+            alert('Face IDを登録しました！「今すぐロック確認」で動作を試せます。');
+          }
+        } catch (e) {
+          alert('Face IDの登録を完了できませんでした（' + e.message + '）');
+        } finally {
+          setTimeout(() => { isAuthenticating = false; }, 500);
+        }
+      });
+
+      btnLockTest.addEventListener('click', () => {
+        if (!lockState.enabled || !lockState.pinHash) {
+          return alert('先に「4桁PINを設定」してください');
+        }
+        lockNow();
+      });
+
+      btnLockDisable.addEventListener('click', () => {
+        if (!lockState.enabled) return alert('すでにロックはOFFです');
+        if (!confirm('アプリロックをOFFにしますか？')) return;
+        lockState = { enabled: false, pinHash: null, credId: null };
+        saveLockState();
+        unlockNow();
+        renderLockSettings();
+        alert('アプリロックをOFFにしました');
+      });
+
+      // 別アプリへ切り替え・画面ロック時に即座にロック
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) lockNow();
+      });
+      window.addEventListener('pagehide', () => {
+        lockNow();
+      });
+
+      renderLockSettings();
+      if (lockState.enabled && lockState.pinHash) {
+        lockNow();
+      }
     })();
   </script>
 
