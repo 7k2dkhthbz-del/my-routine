@@ -106,29 +106,34 @@
     html.is-locked .lock-screen, .lock-screen.is-setup { display: flex; }
     .lock-inner { width: 100%; max-width: 300px; display: flex; flex-direction: column; align-items: center; text-align: center; }
     .lock-icon {
-      width: 52px; height: 52px; border-radius: 16px;
+      width: 50px; height: 50px; border-radius: 16px;
       background: var(--surface); border: 1px solid var(--line);
       display: flex; align-items: center; justify-content: center;
-      margin-bottom: 14px; box-shadow: var(--shadow); color: var(--accent);
+      margin-bottom: 12px; box-shadow: var(--shadow); color: var(--accent);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     }
     .lock-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .lock-quote {
+      margin: 10px 0 2px; padding: 8px 12px; width: 100%;
+      border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line);
+      font-size: 12px; font-weight: 600; color: var(--ink-sub); line-height: 1.45;
+    }
     .lock-sub { margin: 6px 0 0; font-size: 12px; color: var(--muted); min-height: 18px; }
     .lock-error { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--danger); min-height: 18px; }
-    .pin-dots { display: flex; gap: 16px; margin: 20px 0 22px; }
+    .pin-dots { display: flex; gap: 16px; margin: 16px 0 18px; }
     .pin-dots.shake { animation: pinShake 0.32s ease; }
     @keyframes pinShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
     .pin-dot { width: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--muted); transition: all 0.14s ease; }
     .pin-dot.filled { background: var(--accent); border-color: var(--accent); box-shadow: var(--accent-glow); }
     .faceid-btn {
       width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 16px; margin-bottom: 18px; border-radius: var(--radius-md); border: none;
+      padding: 13px 16px; margin-bottom: 16px; border-radius: var(--radius-md); border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04130e;
       font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--accent-glow);
     }
     .keypad { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .key-btn {
-      height: 56px; border-radius: var(--radius-md); border: 1px solid var(--line);
+      height: 54px; border-radius: var(--radius-md); border: 1px solid var(--line);
       background: var(--surface); color: var(--ink); font-size: 22px; font-weight: 600;
       font-variant-numeric: tabular-nums; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
@@ -158,9 +163,9 @@
       cursor: pointer; box-shadow: var(--shadow);
     }
 
-    .card, .clock-card, .routine-block, .guide-card, .tl-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .card, .clock-card, .mindset-card, .routine-block, .guide-card, .tl-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 
-    /* Clock Card + Cutoff Countdown */
+    /* Clock Card */
     .clock-card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
       padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
@@ -178,6 +183,37 @@
       padding: 10px 14px; border-radius: 999px; border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04130e;
       font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: var(--accent-glow);
+    }
+
+    /* Mindset & Goals Dashboard Card */
+    .mindset-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .mindset-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mindset-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
+    .quote-banner {
+      padding: 11px 13px; border-radius: var(--radius-md);
+      background: var(--now-bg); border-left: 3px solid var(--accent);
+      cursor: pointer; text-align: left; width: 100%; border-top: none; border-right: none; border-bottom: none;
+      color: var(--ink);
+    }
+    .quote-text { font-size: 13px; font-weight: 700; line-height: 1.5; }
+    .quote-hint { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .mindset-sub-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 5px; }
+    .rule-list { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink-sub); line-height: 1.55; }
+    .rule-list li { margin-bottom: 2px; }
+    .goal-list { display: flex; flex-direction: column; gap: 6px; }
+    .goal-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: var(--radius-sm);
+      background: var(--surface-sub); border: 1px solid var(--line);
+    }
+    .goal-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .goal-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums;
     }
 
     .section-label {
@@ -380,7 +416,7 @@
     .memo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .saved-badge { font-size: 10px; font-weight: 700; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: var(--surface-sub); border: 1px solid var(--line); }
     .memo-area {
-      width: 100%; min-height: 96px; padding: 11px; border-radius: var(--radius-md); border: 1px solid var(--line);
+      width: 100%; min-height: 92px; padding: 11px; border-radius: var(--radius-md); border: 1px solid var(--line);
       background: var(--surface-sub); color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.6; resize: vertical;
     }
     .history-bars { display: flex; flex-direction: column; gap: 10px; }
@@ -466,6 +502,7 @@
         </svg>
       </div>
       <h2 id="lock-title" class="lock-title">コンディショニング</h2>
+      <p id="lock-quote" class="lock-quote" style="display:none;"></p>
       <p id="lock-sub" class="lock-sub">画面タップで Face ID、または 4桁PINで解除</p>
       <div id="pin-dots" class="pin-dots">
         <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -501,6 +538,37 @@
       <div class="modal-actions">
         <button type="button" id="modal-cancel" class="btn" style="width:auto;padding:8px 14px;">キャンセル</button>
         <button type="button" id="modal-ok" class="btn btn-primary" style="width:auto;padding:8px 14px;">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mindset & Goals Editor Modal -->
+  <div id="mindset-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 class="modal-title">名言・マイルール・目標の編集</h3>
+      <p class="modal-desc">1行につき1つ入力してください。名言はロック画面にも表示されます。</p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="mindset-sub-label">名言・意識したい言葉（改行で複数登録）</div>
+          <textarea id="edit-quotes" class="memo-area" style="min-height:84px;" placeholder="例：小さな習慣が大きな結果をつくる"></textarea>
+        </div>
+
+        <div>
+          <div class="mindset-sub-label">毎日気をつけること（マイルール）</div>
+          <textarea id="edit-rules" class="memo-area" style="min-height:76px;" placeholder="例：22:00以降はスマホを見ない"></textarea>
+        </div>
+
+        <div>
+          <div class="mindset-sub-label">目標＆期日（カウントダウン）</div>
+          <div id="edit-goals-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+          <button type="button" id="btn-add-goal-row" class="btn" style="padding:8px;font-size:12px;">＋ 目標を追加</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-mindset-cancel" class="btn" style="width:auto;padding:8px 14px;">キャンセル</button>
+        <button type="button" id="btn-mindset-save" class="btn btn-primary" style="width:auto;padding:8px 16px;">保存</button>
       </div>
     </div>
   </div>
@@ -559,6 +627,29 @@
         <div id="cutoff-strip" class="cutoff-strip">
           <span id="cutoff-left">☕ カフェイン確認中...</span>
           <span id="cutoff-right">🌙 22:00切替</span>
+        </div>
+      </section>
+
+      <!-- Mindset, Rules & Goals Card -->
+      <section class="mindset-card">
+        <div class="mindset-head">
+          <span class="mindset-kicker">FOCUS &amp; GOALS</span>
+          <button type="button" id="btn-open-mindset" class="mini-btn">編集</button>
+        </div>
+
+        <button type="button" id="btn-next-quote" class="quote-banner">
+          <div id="today-quote-text" class="quote-text">--</div>
+          <div class="quote-hint">タップで次の言葉を表示</div>
+        </button>
+
+        <div id="rules-section">
+          <div class="mindset-sub-label">毎日気をつけること</div>
+          <ul id="today-rules-list" class="rule-list"></ul>
+        </div>
+
+        <div id="goals-section">
+          <div class="mindset-sub-label">目標</div>
+          <div id="today-goals-list" class="goal-list"></div>
         </div>
       </section>
 
@@ -849,6 +940,21 @@
         { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝目標', desc: '22:00画面切替・リラックス', block: 'night' }
       ];
 
+      const DEFAULT_MINDSET = {
+        quotes: [
+          '小さな習慣の積み重ねが、決定的な差をつくる。',
+          'コントロールできることに集中する。',
+          '今日の準備が、明日のパフォーマンスを決める。'
+        ],
+        rules: [
+          '姿勢を正し、呼吸を深く保つ',
+          '22:00以降は画面を落として睡眠を最優先にする'
+        ],
+        goals: [
+          { title: '英語で海外の選手・関係者と自然に会話する', date: '2027-03-31' }
+        ]
+      };
+
       const DEFAULT_BLOCKS = [
         {
           id: 'morning', title: '朝ブロック', sub: '目安 07:00 | 04:00〜11:00',
@@ -928,6 +1034,7 @@
           maintBrowDate: null,
           maintCutDate: null,
           supplies: clone(DEFAULT_SUPPLIES),
+          mindset: clone(DEFAULT_MINDSET),
           customBlocks: null,
           days: {}
         };
@@ -942,6 +1049,11 @@
             ...defaultState(),
             ...parsed,
             supplies: Array.isArray(parsed.supplies) ? parsed.supplies : clone(DEFAULT_SUPPLIES),
+            mindset: parsed.mindset ? {
+              quotes: Array.isArray(parsed.mindset.quotes) ? parsed.mindset.quotes : clone(DEFAULT_MINDSET.quotes),
+              rules: Array.isArray(parsed.mindset.rules) ? parsed.mindset.rules : clone(DEFAULT_MINDSET.rules),
+              goals: Array.isArray(parsed.mindset.goals) ? parsed.mindset.goals : clone(DEFAULT_MINDSET.goals)
+            } : clone(DEFAULT_MINDSET),
             days: parsed.days || {}
           };
         } catch (e) { return defaultState(); }
@@ -950,6 +1062,7 @@
       let state = loadState();
       const openBlocks = { morning: false, day: false, night: false };
       let chartRange = 14;
+      let quoteOffset = 0;
 
       function getBlocks() { return state.customBlocks || DEFAULT_BLOCKS; }
       function getAllItems() { return getBlocks().flatMap(b => b.items); }
@@ -991,6 +1104,129 @@
         if (vals.length === 0) return null;
         return vals.reduce((a, b) => a + b, 0) / vals.length;
       }
+
+      function getCurrentQuote() {
+        const list = (state.mindset && state.mindset.quotes || []).filter(q => q.trim());
+        if (list.length === 0) return '';
+        const dayNum = Math.floor(Date.now() / 86400000);
+        return list[(dayNum + quoteOffset) % list.length];
+      }
+
+      function renderMindset() {
+        const q = getCurrentQuote();
+        const quoteEl = document.getElementById('today-quote-text');
+        const quoteBtn = document.getElementById('btn-next-quote');
+        if (q) {
+          quoteBtn.style.display = 'block';
+          quoteEl.textContent = `“${q}”`;
+        } else {
+          quoteBtn.style.display = 'block';
+          quoteEl.textContent = '右上の「編集」から意識したい言葉を登録しよう';
+        }
+
+        // ロック画面の名言にも反映
+        const lockQuoteEl = document.getElementById('lock-quote');
+        if (lockQuoteEl) {
+          lockQuoteEl.textContent = q ? `“${q}”` : '';
+          lockQuoteEl.dataset.hasQuote = q ? '1' : '0';
+        }
+
+        // マイルール
+        const rules = (state.mindset.rules || []).filter(r => r.trim());
+        const rulesSec = document.getElementById('rules-section');
+        const rulesUl = document.getElementById('today-rules-list');
+        rulesUl.innerHTML = '';
+        if (rules.length === 0) {
+          rulesSec.style.display = 'none';
+        } else {
+          rulesSec.style.display = 'block';
+          rules.forEach(r => {
+            const li = document.createElement('li');
+            li.textContent = r;
+            rulesUl.appendChild(li);
+          });
+        }
+
+        // 目標＆カウントダウン
+        const goals = (state.mindset.goals || []).filter(g => g && (g.title || '').trim());
+        const goalsSec = document.getElementById('goals-section');
+        const goalsDiv = document.getElementById('today-goals-list');
+        goalsDiv.innerHTML = '';
+        if (goals.length === 0) {
+          goalsSec.style.display = 'none';
+        } else {
+          goalsSec.style.display = 'block';
+          const now = new Date();
+          const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          goals.forEach(g => {
+            let pill = '目標';
+            if (g.date && /^\d{4}-\d{2}-\d{2}$/.test(g.date)) {
+              const [y, m, d] = g.date.split('-').map(Number);
+              const diff = Math.ceil((new Date(y, m - 1, d).getTime() - todayZero) / 86400000);
+              if (diff > 0) pill = `あと${diff}日`;
+              else if (diff === 0) pill = '今日！';
+              else pill = `${Math.abs(diff)}日経過`;
+            }
+            const row = document.createElement('div');
+            row.className = 'goal-row';
+            row.innerHTML = `<span class="goal-name"></span><span class="goal-pill">${pill}</span>`;
+            row.querySelector('.goal-name').textContent = g.title.trim();
+            goalsDiv.appendChild(row);
+          });
+        }
+      }
+
+      document.getElementById('btn-next-quote').addEventListener('click', () => {
+        quoteOffset++;
+        renderMindset();
+      });
+
+      // Mindset Editor Modal
+      const mindsetModal = document.getElementById('mindset-modal');
+      const editQuotesEl = document.getElementById('edit-quotes');
+      const editRulesEl = document.getElementById('edit-rules');
+      const editGoalsList = document.getElementById('edit-goals-list');
+
+      function addGoalEditRow(title = '', date = '') {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:1fr 122px auto;gap:6px;align-items:center;';
+        row.innerHTML = `
+          <input type="text" class="input-line" data-g-title placeholder="目標を入力">
+          <input type="date" class="input-line" data-g-date style="padding:8px 6px;">
+          <button type="button" class="mini-btn" style="color:var(--danger);">×</button>
+        `;
+        row.querySelector('[data-g-title]').value = title;
+        row.querySelector('[data-g-date]').value = date;
+        row.querySelector('button').addEventListener('click', () => row.remove());
+        editGoalsList.appendChild(row);
+      }
+
+      document.getElementById('btn-open-mindset').addEventListener('click', () => {
+        editQuotesEl.value = (state.mindset.quotes || []).join('\n');
+        editRulesEl.value = (state.mindset.rules || []).join('\n');
+        editGoalsList.innerHTML = '';
+        const goals = state.mindset.goals || [];
+        if (goals.length === 0) addGoalEditRow('', '');
+        else goals.forEach(g => addGoalEditRow(g.title || '', g.date || ''));
+        mindsetModal.classList.add('open');
+      });
+
+      document.getElementById('btn-add-goal-row').addEventListener('click', () => addGoalEditRow('', ''));
+      document.getElementById('btn-mindset-cancel').addEventListener('click', () => mindsetModal.classList.remove('open'));
+      document.getElementById('btn-mindset-save').addEventListener('click', () => {
+        const quotes = editQuotesEl.value.split('\n').map(s => s.trim()).filter(Boolean);
+        const rules = editRulesEl.value.split('\n').map(s => s.trim()).filter(Boolean);
+        const goals = Array.from(editGoalsList.children).map(row => ({
+          title: row.querySelector('[data-g-title]').value.trim(),
+          date: row.querySelector('[data-g-date]').value.trim()
+        })).filter(g => g.title);
+        state.mindset = { quotes, rules, goals };
+        saveState();
+        quoteOffset = 0;
+        renderMindset();
+        mindsetModal.classList.remove('open');
+        showToast('名言・ルール・目標を保存しました');
+      });
 
       function applyTheme() {
         const isDark = state.theme === 'dark';
@@ -1131,7 +1367,6 @@
           const body = document.createElement('div');
           body.className = 'block-body';
 
-          // まとめて完了バー
           const allChecked = block.items.length > 0 && doneCount === block.items.length;
           const bulkBar = document.createElement('div');
           bulkBar.className = 'block-bulk-bar';
@@ -1195,7 +1430,6 @@
         else msgEl.textContent = '今の時間帯から進めよう';
       }
 
-      // テーマ・モード・ガイド開閉
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState(); applyTheme();
@@ -1672,6 +1906,7 @@
 
       function refreshAllViews() {
         renderClockAndTimeline();
+        renderMindset();
         renderRoutines();
         renderScoresAndRpe();
         renderAnalytics();
@@ -1708,12 +1943,13 @@
     })();
   </script>
 
-  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック・余白タップ＆自動起動対応） -->
+  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック・名言表示対応） -->
   <script>
     (function () {
       const LOCK_KEY = 'conditioning_lock_v1';
       const lockScreenEl = document.getElementById('lock-screen');
       const lockTitleEl = document.getElementById('lock-title');
+      const lockQuoteEl = document.getElementById('lock-quote');
       const lockSubEl = document.getElementById('lock-sub');
       const lockErrorEl = document.getElementById('lock-error');
       const pinDotsWrap = document.getElementById('pin-dots');
@@ -1766,14 +2002,19 @@
         updateDots();
         if (lockMode === 'unlock') {
           lockTitleEl.textContent = 'コンディショニング';
+          lockQuoteEl.style.display = lockQuoteEl.dataset.hasQuote === '1' ? 'block' : 'none';
           lockSubEl.textContent = lockState.credId ? '画面タップで Face ID、または 4桁PINで解除' : '4桁PINを入力して解除';
           btnFaceIdUnlock.style.display = lockState.credId ? 'inline-flex' : 'none';
           btnLockCancel.classList.add('key-empty');
         } else if (lockMode === 'setup1') {
-          lockTitleEl.textContent = '4桁PINを設定'; lockSubEl.textContent = '新しい4桁の数字を入力してください';
+          lockTitleEl.textContent = '4桁PINを設定';
+          lockQuoteEl.style.display = 'none';
+          lockSubEl.textContent = '新しい4桁の数字を入力してください';
           btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
         } else {
-          lockTitleEl.textContent = '4桁PINを確認'; lockSubEl.textContent = '確認のためもう一度入力してください';
+          lockTitleEl.textContent = '4桁PINを確認';
+          lockQuoteEl.style.display = 'none';
+          lockSubEl.textContent = '確認のためもう一度入力してください';
           btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
         }
       }
