@@ -1063,7 +1063,7 @@
         </svg>
       </div>
       <h2 id="lock-title" class="lock-title">コンディショニング</h2>
-      <p id="lock-sub" class="lock-sub">Face ID または 4桁PINで解除</p>
+      <p id="lock-sub" class="lock-sub">画面タップで Face ID、または 4桁PINで解除</p>
       <div id="pin-dots" class="pin-dots">
         <span class="pin-dot"></span>
         <span class="pin-dot"></span>
@@ -1903,7 +1903,7 @@
     })();
   </script>
 
-  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック） -->
+  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック・余白タップ＆自動起動対応） -->
   <script>
     (function () {
       const LOCK_KEY = 'conditioning_lock_v1';
@@ -2011,7 +2011,7 @@
         if (lockMode === 'unlock') {
           lockTitleEl.textContent = 'コンディショニング';
           lockSubEl.textContent = lockState.credId
-            ? 'Face ID または 4桁PINで解除'
+            ? '画面タップで Face ID、または 4桁PINで解除'
             : '4桁PINを入力して解除';
           btnFaceIdUnlock.style.display = lockState.credId ? 'inline-flex' : 'none';
           btnLockCancel.classList.add('key-empty');
@@ -2130,13 +2130,13 @@
         unlockNow();
       });
 
-      async function unlockWithFaceId() {
-        if (!lockState.credId) return;
+      async function unlockWithFaceId(silent = false) {
+        if (!lockState.credId || isAuthenticating) return;
         if (!window.PublicKeyCredential || !navigator.credentials) {
-          lockErrorEl.textContent = 'この環境ではFace IDを利用できません。4桁PINで解除してください';
+          if (!silent) lockErrorEl.textContent = 'この環境ではFace IDを利用できません。4桁PINで解除してください';
           return;
         }
-        lockErrorEl.textContent = '';
+        if (!silent) lockErrorEl.textContent = '';
         isAuthenticating = true;
         try {
           const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -2157,13 +2157,22 @@
             unlockNow();
           }
         } catch (e) {
-          lockErrorEl.textContent = 'Face IDを完了できませんでした。もう一度押すか4桁PINを入力してください';
+          if (!silent) {
+            lockErrorEl.textContent = 'Face IDを完了できませんでした。もう一度押すか4桁PINを入力してください';
+          }
         } finally {
           setTimeout(() => { isAuthenticating = false; }, 500);
         }
       }
 
-      btnFaceIdUnlock.addEventListener('click', unlockWithFaceId);
+      btnFaceIdUnlock.addEventListener('click', () => unlockWithFaceId(false));
+
+      // ロック画面の余白タップでも即 Face ID を起動
+      lockScreenEl.addEventListener('click', (e) => {
+        if (lockMode !== 'unlock' || !lockState.credId) return;
+        if (e.target.closest('.keypad') || e.target.closest('#btn-faceid-unlock')) return;
+        unlockWithFaceId(false);
+      });
 
       btnSetPin.addEventListener('click', openPinSetup);
 
@@ -2229,9 +2238,13 @@
         alert('アプリロックをOFFにしました');
       });
 
-      // 別アプリへ切り替え・画面ロック時に即座にロック
+      // 別アプリへ切り替え・画面ロック時に即座にロック／復帰時に自動起動を試みる
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) lockNow();
+        if (document.hidden) {
+          lockNow();
+        } else if (document.documentElement.classList.contains('is-locked') && lockState.credId) {
+          setTimeout(() => unlockWithFaceId(true), 150);
+        }
       });
       window.addEventListener('pagehide', () => {
         lockNow();
@@ -2240,6 +2253,9 @@
       renderLockSettings();
       if (lockState.enabled && lockState.pinHash) {
         lockNow();
+        if (lockState.credId) {
+          setTimeout(() => unlockWithFaceId(true), 150);
+        }
       }
     })();
   </script>
