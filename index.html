@@ -143,24 +143,92 @@
     .key-btn.key-sub { font-size: 13px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
     .key-btn.key-empty { visibility: hidden; pointer-events: none; }
 
+    /* Mirror & AI Check Fullscreen Overlay */
+    .mirror-overlay {
+      position: fixed; inset: 0; z-index: 150;
+      background: #000; color: #fff;
+      display: none; flex-direction: column;
+    }
+    .mirror-overlay.open { display: flex; }
+    .mirror-stage {
+      position: relative; flex: 1; overflow: hidden; background: #000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mirror-video {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .mirror-video.is-front { transform: scaleX(-1); }
+    .guide-line-64 {
+      position: absolute; top: 0; bottom: 0; left: 60%; width: 1.5px;
+      background: rgba(16, 185, 129, 0.75);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+      pointer-events: none; display: none;
+    }
+    .guide-line-64.show { display: block; }
+    .guide-line-64::after {
+      content: "6:4"; position: absolute; top: calc(54px + var(--safe-top)); left: 6px;
+      font-size: 11px; font-weight: 800; color: #10b981;
+      background: rgba(0, 0, 0, 0.55); padding: 2px 6px; border-radius: 6px;
+    }
+    .mirror-top-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
+      z-index: 5;
+    }
+    .mirror-chip {
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(15,23,42,0.65); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .mirror-chip.active { background: #10b981; color: #04130e; border-color: #10b981; }
+    .mirror-bottom-bar {
+      padding: 14px 16px calc(18px + var(--safe-bottom));
+      background: rgba(7, 11, 20, 0.92); border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ai-result-box {
+      max-height: 32vh; overflow-y: auto;
+      padding: 11px 13px; border-radius: 12px;
+      background: rgba(17, 25, 40, 0.95); border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 12px; line-height: 1.6; color: #f8fafc; white-space: pre-wrap;
+      display: none;
+    }
+    .ai-result-box.show { display: block; }
+
+    /* YouTube Video Frame */
+    .video-card-item {
+      padding: 10px; border-radius: var(--radius-md);
+      background: var(--surface-sub); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .video-frame-wrap {
+      position: relative; width: 100%; padding-top: 56.25%;
+      border-radius: 10px; overflow: hidden; background: #000;
+    }
+    .video-frame-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+
     .app { max-width: 480px; margin: 0 auto; padding: 16px 16px 28px; }
 
     /* Header */
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .header-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .header-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
     .header-date { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .streak-pill {
-      display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--line); font-size: 12px; font-weight: 700;
       color: var(--ink); box-shadow: var(--shadow); font-variant-numeric: tabular-nums; white-space: nowrap;
       transition: all 0.25s ease;
     }
     .streak-pill.is-complete { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: var(--accent-glow); }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+      width: 35px; height: 35px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: var(--shadow);
+      cursor: pointer; box-shadow: var(--shadow); font-size: 15px;
     }
 
     .card, .clock-card, .mindset-card, .routine-block, .guide-card, .tl-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -185,7 +253,7 @@
       font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: var(--accent-glow);
     }
 
-    /* Mindset & Goals Dashboard Card */
+    /* Mindset & Goals */
     .mindset-card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
       padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
@@ -528,6 +596,30 @@
     </div>
   </div>
 
+  <!-- Mirror & AI Photo Check Overlay -->
+  <div id="mirror-overlay" class="mirror-overlay">
+    <div class="mirror-stage">
+      <video id="mirror-video" class="mirror-video is-front" playsinline autoplay muted></video>
+      <div id="guide-line-64" class="guide-line-64 show"></div>
+      <div class="mirror-top-bar">
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-mirror-guide" class="mirror-chip active">6:4線</button>
+          <button type="button" id="btn-mirror-flip" class="mirror-chip">カメラ切替</button>
+        </div>
+        <button type="button" id="btn-mirror-close" class="mirror-chip">閉じる</button>
+      </div>
+    </div>
+    <div class="mirror-bottom-bar">
+      <div id="ai-result-box" class="ai-result-box"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <button type="button" id="btn-ai-hair" class="btn btn-primary" style="font-size:11px;padding:10px 4px;">📸 髪型AI</button>
+        <button type="button" id="btn-ai-overall" class="btn" style="font-size:11px;padding:10px 4px;background:rgba(56,189,248,0.18);color:#38bdf8;border-color:#38bdf8;">📸 全体AI</button>
+        <button type="button" id="btn-ai-meal" class="btn" style="font-size:11px;padding:10px 4px;background:rgba(251,191,36,0.18);color:#fbbf24;border-color:#fbbf24;">🍽️ 食事AI</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="mirror-canvas" style="display:none;"></canvas>
+
   <div id="toast" class="toast">保存しました</div>
 
   <!-- Confirm Modal -->
@@ -547,25 +639,21 @@
     <div class="modal-box" style="max-width:420px;">
       <h3 class="modal-title">名言・マイルール・目標の編集</h3>
       <p class="modal-desc">1行につき1つ入力してください。名言はロック画面にも表示されます。</p>
-
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <div class="mindset-sub-label">名言・意識したい言葉（改行で複数登録）</div>
           <textarea id="edit-quotes" class="memo-area" style="min-height:84px;" placeholder="例：小さな習慣が大きな結果をつくる"></textarea>
         </div>
-
         <div>
           <div class="mindset-sub-label">毎日気をつけること（マイルール）</div>
           <textarea id="edit-rules" class="memo-area" style="min-height:76px;" placeholder="例：22:00以降はスマホを見ない"></textarea>
         </div>
-
         <div>
           <div class="mindset-sub-label">目標＆期日（カウントダウン）</div>
           <div id="edit-goals-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
           <button type="button" id="btn-add-goal-row" class="btn" style="padding:8px;font-size:12px;">＋ 目標を追加</button>
         </div>
       </div>
-
       <div class="modal-actions">
         <button type="button" id="btn-mindset-cancel" class="btn" style="width:auto;padding:8px 14px;">キャンセル</button>
         <button type="button" id="btn-mindset-save" class="btn btn-primary" style="width:auto;padding:8px 16px;">保存</button>
@@ -606,6 +694,7 @@
         <div id="streak-pill" class="streak-pill" title="100%またはミニマム達成の連続日数">
           <span>連続</span><span id="streak-count">0</span><span>日</span>
         </div>
+        <button type="button" id="btn-open-mirror" class="icon-btn" aria-label="鏡・AIチェック" title="鏡・AIチェック">🪞</button>
         <button type="button" id="btn-theme" class="icon-btn" aria-label="テーマ切替">
           <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -636,17 +725,14 @@
           <span class="mindset-kicker">FOCUS &amp; GOALS</span>
           <button type="button" id="btn-open-mindset" class="mini-btn">編集</button>
         </div>
-
         <button type="button" id="btn-next-quote" class="quote-banner">
           <div id="today-quote-text" class="quote-text">--</div>
           <div class="quote-hint">タップで次の言葉を表示</div>
         </button>
-
         <div id="rules-section">
           <div class="mindset-sub-label">毎日気をつけること</div>
           <ul id="today-rules-list" class="rule-list"></ul>
         </div>
-
         <div id="goals-section">
           <div class="mindset-sub-label">目標</div>
           <div id="today-goals-list" class="goal-list"></div>
@@ -693,6 +779,19 @@
 
     <!-- Tab 2: ガイド・メンテ -->
     <main id="pane-guide" class="tab-pane">
+      <div class="section-label"><span>髪セット参考動画（YouTube）</span></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="video-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <input type="text" id="video-new-title" class="input-line" placeholder="タイトル（例：6:4ドライのコツ）">
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+            <input type="url" id="video-new-url" class="input-line" placeholder="YouTubeのURLを貼り付け">
+            <button type="button" id="btn-video-add" class="btn btn-primary" style="width:auto;padding:8px 12px;font-size:12px;">追加</button>
+          </div>
+        </div>
+        <button type="button" id="btn-guide-mirror" class="btn" style="font-size:12px;">🪞 鏡を開いてセットを確認</button>
+      </section>
+
       <div class="section-label"><span>隔週・定期メンテトラッカー</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div class="maint-status">
@@ -828,7 +927,7 @@
         </div>
         <input type="text" id="daily-good" class="input-line" placeholder="Good：今日よかったこと1つ">
         <input type="text" id="daily-next" class="input-line" placeholder="Next：明日意識すること1つ">
-        <textarea id="daily-memo" class="memo-area" placeholder="自由メモ（肌・髪・睡眠・体調・左足など）"></textarea>
+        <textarea id="daily-memo" class="memo-area" placeholder="自由メモ（肌・髪・睡眠・体調・AIアドバイスもここに保存されます）"></textarea>
       </section>
 
       <div class="section-label"><span>インサイト ＆ つまずき分析（直近30日）</span></div>
@@ -931,6 +1030,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'conditioning_pwa_v3';
+      const WORKER_URL = 'https://conditioning-push.7k2dkhthbz.workers.dev';
+      const SECRET_KEY = 'conditioning_push_secret';
       const RING_CIRCUMFERENCE = 2 * Math.PI * 38;
 
       const TIMELINE_ITEMS = [
@@ -994,29 +1095,21 @@
       ];
 
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-
       function getTodayKey(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
+        const d = new Date(); d.setDate(d.getDate() + offsetDays);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
-
       function formatDateJp(d) {
         const days = ['日', '月', '火', '水', '木', '金', '土'];
         return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${days[d.getDay()]})`;
       }
-
-      function formatClock(d) {
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      }
-
+      function formatClock(d) { return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
       function getCurrentZone(d) {
         const h = d.getHours();
         if (h >= 4 && h < 11) return { id: 'morning', label: '朝 (04:00〜11:00)' };
         if (h >= 11 && h < 17) return { id: 'day', label: '昼 (11:00〜17:00)' };
         return { id: 'night', label: '夜 (17:00〜04:00)' };
       }
-
       function getNearestTimelineId(d) {
         const nowMin = d.getHours() * 60 + d.getMinutes();
         let bestId = TIMELINE_ITEMS[0].id, bestDiff = Infinity;
@@ -1030,25 +1123,20 @@
 
       function defaultState() {
         return {
-          theme: 'dark',
-          maintBrowDate: null,
-          maintCutDate: null,
-          supplies: clone(DEFAULT_SUPPLIES),
-          mindset: clone(DEFAULT_MINDSET),
-          customBlocks: null,
-          days: {}
+          theme: 'dark', maintBrowDate: null, maintCutDate: null,
+          supplies: clone(DEFAULT_SUPPLIES), mindset: clone(DEFAULT_MINDSET),
+          videos: [], customBlocks: null, days: {}
         };
       }
-
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
           return {
-            ...defaultState(),
-            ...parsed,
+            ...defaultState(), ...parsed,
             supplies: Array.isArray(parsed.supplies) ? parsed.supplies : clone(DEFAULT_SUPPLIES),
+            videos: Array.isArray(parsed.videos) ? parsed.videos : [],
             mindset: parsed.mindset ? {
               quotes: Array.isArray(parsed.mindset.quotes) ? parsed.mindset.quotes : clone(DEFAULT_MINDSET.quotes),
               rules: Array.isArray(parsed.mindset.rules) ? parsed.mindset.rules : clone(DEFAULT_MINDSET.rules),
@@ -1061,170 +1149,264 @@
 
       let state = loadState();
       const openBlocks = { morning: false, day: false, night: false };
-      let chartRange = 14;
-      let quoteOffset = 0;
+      let chartRange = 14, quoteOffset = 0;
 
       function getBlocks() { return state.customBlocks || DEFAULT_BLOCKS; }
       function getAllItems() { return getBlocks().flatMap(b => b.items); }
       function getTotalItems() { return getAllItems().length; }
-
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
       function getDayRecord(key = getTodayKey()) {
         if (!state.days[key]) {
           const day = new Date().getDay();
-          state.days[key] = {
-            mode: (day === 0 || day === 6) ? 'weekend' : 'weekday',
-            checks: {}, memo: '', good: '', next: '', scores: {}, rpe: ''
-          };
+          state.days[key] = { mode: (day === 0 || day === 6) ? 'weekend' : 'weekday', checks: {}, memo: '', good: '', next: '', scores: {}, rpe: '' };
         }
         if (!state.days[key].scores) state.days[key].scores = {};
         return state.days[key];
       }
-
       function isDayMinimumAchieved(rec) {
         if (!rec || !rec.checks) return false;
         const coreItems = getAllItems().filter(it => it.core);
-        if (coreItems.length === 0) return false;
-        return coreItems.every(it => !!rec.checks[it.id]);
+        return coreItems.length > 0 && coreItems.every(it => !!rec.checks[it.id]);
       }
-
       function getDayPct(rec) {
         const total = getTotalItems();
         if (!rec || total === 0) return 0;
-        const done = getAllItems().filter(it => rec.checks && rec.checks[it.id]).length;
-        return Math.round((done / total) * 100);
+        return Math.round((getAllItems().filter(it => rec.checks && rec.checks[it.id]).length / total) * 100);
       }
-
       function getDayScoreAvg(rec) {
         if (!rec || !rec.scores) return null;
         const vals = ['sleep', 'fatigue', 'skin'].map(k => rec.scores[k]).filter(v => v > 0);
-        if (vals.length === 0) return null;
-        return vals.reduce((a, b) => a + b, 0) / vals.length;
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
       }
 
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // ===== ① インカメ鏡 ＆ ③ AI写真チェック（髪型・全体・食事／写真フォルダ保存なし） =====
+      const mirrorOverlay = document.getElementById('mirror-overlay');
+      const mirrorVideo = document.getElementById('mirror-video');
+      const mirrorCanvas = document.getElementById('mirror-canvas');
+      const guideLine64 = document.getElementById('guide-line-64');
+      const aiResultBox = document.getElementById('ai-result-box');
+      let mirrorStream = null;
+      let mirrorFacing = 'user'; // 'user' | 'environment'
+
+      async function startMirrorStream() {
+        stopMirrorStream();
+        try {
+          mirrorStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: mirrorFacing, width: { ideal: 1280 }, height: { ideal: 1280 } },
+            audio: false
+          });
+          mirrorVideo.srcObject = mirrorStream;
+          mirrorVideo.classList.toggle('is-front', mirrorFacing === 'user');
+        } catch (e) {
+          alert('カメラを起動できませんでした。Safariのカメラ許可を確認してください。');
+          closeMirror();
+        }
+      }
+      function stopMirrorStream() {
+        if (mirrorStream) {
+          mirrorStream.getTracks().forEach(t => t.stop());
+          mirrorStream = null;
+        }
+        mirrorVideo.srcObject = null;
+      }
+      function openMirror() {
+        aiResultBox.classList.remove('show');
+        aiResultBox.textContent = '';
+        mirrorOverlay.classList.add('open');
+        startMirrorStream();
+      }
+      function closeMirror() {
+        stopMirrorStream();
+        mirrorOverlay.classList.remove('open');
+      }
+
+      document.getElementById('btn-open-mirror').addEventListener('click', openMirror);
+      document.getElementById('btn-guide-mirror').addEventListener('click', openMirror);
+      document.getElementById('btn-mirror-close').addEventListener('click', closeMirror);
+      document.getElementById('btn-mirror-guide').addEventListener('click', (e) => {
+        const on = guideLine64.classList.toggle('show');
+        e.currentTarget.classList.toggle('active', on);
+      });
+      document.getElementById('btn-mirror-flip').addEventListener('click', () => {
+        mirrorFacing = mirrorFacing === 'user' ? 'environment' : 'user';
+        startMirrorStream();
+      });
+
+      async function runAiPhotoCheck(mode) {
+        const secret = (localStorage.getItem(SECRET_KEY) || '').trim();
+        if (!secret) {
+          return alert('先に「メモ・履歴」タブのプッシュ通知欄に合言葉（API_SECRET）を入力してください');
+        }
+        if (!mirrorVideo.videoWidth) return alert('カメラ映像の準備中です。少し待ってから押してください');
+
+        aiResultBox.textContent = 'AIが写真を分析中...（写真フォルダには保存されません）';
+        aiResultBox.classList.add('show');
+
+        // メモリ上のcanvasに縮小描画してJPEG化（端末には一切保存しない）
+        const maxSide = 768;
+        const vw = mirrorVideo.videoWidth, vh = mirrorVideo.videoHeight;
+        const scale = Math.min(1, maxSide / Math.max(vw, vh));
+        mirrorCanvas.width = Math.round(vw * scale);
+        mirrorCanvas.height = Math.round(vh * scale);
+        const ctx = mirrorCanvas.getContext('2d');
+        if (mirrorFacing === 'user') {
+          ctx.translate(mirrorCanvas.width, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(mirrorVideo, 0, 0, mirrorCanvas.width, mirrorCanvas.height);
+        const base64 = mirrorCanvas.toDataURL('image/jpeg', 0.78).split(',')[1];
+
+        try {
+          const res = await fetch(`${WORKER_URL}/analyze-photo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
+            body: JSON.stringify({ imageBase64: base64, mode })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            aiResultBox.textContent = '分析失敗：' + (data.error || `ステータス ${res.status}`);
+            return;
+          }
+          aiResultBox.textContent = data.advice;
+
+          // 今日のメモ欄にも自動追記（写真自体は破棄）
+          const rec = getDayRecord();
+          const tag = mode === 'hair' ? '【AI髪型チェック】' : mode === 'meal' ? '【AI食事チェック】' : '【AI全体チェック】';
+          rec.memo = (rec.memo ? rec.memo + '\n\n' : '') + `${tag}\n${data.advice}`;
+          saveState();
+          renderMemo();
+          renderHistory();
+          showToast('AIアドバイスを今日のメモに保存しました');
+        } catch (e) {
+          aiResultBox.textContent = '通信エラー：' + e.message;
+        }
+      }
+      document.getElementById('btn-ai-hair').addEventListener('click', () => runAiPhotoCheck('hair'));
+      document.getElementById('btn-ai-overall').addEventListener('click', () => runAiPhotoCheck('overall'));
+      document.getElementById('btn-ai-meal').addEventListener('click', () => runAiPhotoCheck('meal'));
+
+      // ===== ② 髪セット参考動画（YouTube埋め込み） =====
+      function extractYoutubeId(url) {
+        if (!url) return null;
+        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+      function renderVideos() {
+        const list = document.getElementById('video-list');
+        list.innerHTML = '';
+        if (!state.videos || state.videos.length === 0) {
+          list.innerHTML = '<div style="font-size:12px;color:var(--muted);">まだ動画が登録されていません。YouTubeのURLを貼るとここに再生枠が表示されます。</div>';
+          return;
+        }
+        state.videos.forEach((v, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'video-card-item';
+          wrap.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:12px;font-weight:700;"></span>
+              <button type="button" class="mini-btn" style="color:var(--danger);">削除</button>
+            </div>
+            <div class="video-frame-wrap">
+              <iframe src="https://www.youtube-nocookie.com/embed/${v.ytId}" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          `;
+          wrap.querySelector('span').textContent = v.title || '髪セット参考動画';
+          wrap.querySelector('button').addEventListener('click', () => {
+            state.videos.splice(idx, 1); saveState(); renderVideos();
+          });
+          list.appendChild(wrap);
+        });
+      }
+      document.getElementById('btn-video-add').addEventListener('click', () => {
+        const titleEl = document.getElementById('video-new-title');
+        const urlEl = document.getElementById('video-new-url');
+        const ytId = extractYoutubeId(urlEl.value.trim());
+        if (!ytId) return showToast('有効なYouTubeのURLを入力してください');
+        state.videos.push({ id: 'vid_' + Date.now(), title: titleEl.value.trim() || '髪セット参考動画', ytId });
+        titleEl.value = ''; urlEl.value = '';
+        saveState(); renderVideos(); showToast('動画を追加しました');
+      });
+
+      // ===== Mindset & Goals =====
       function getCurrentQuote() {
         const list = (state.mindset && state.mindset.quotes || []).filter(q => q.trim());
         if (list.length === 0) return '';
-        const dayNum = Math.floor(Date.now() / 86400000);
-        return list[(dayNum + quoteOffset) % list.length];
+        return list[(Math.floor(Date.now() / 86400000) + quoteOffset) % list.length];
       }
-
       function renderMindset() {
         const q = getCurrentQuote();
-        const quoteEl = document.getElementById('today-quote-text');
-        const quoteBtn = document.getElementById('btn-next-quote');
-        if (q) {
-          quoteBtn.style.display = 'block';
-          quoteEl.textContent = `“${q}”`;
-        } else {
-          quoteBtn.style.display = 'block';
-          quoteEl.textContent = '右上の「編集」から意識したい言葉を登録しよう';
-        }
-
-        // ロック画面の名言にも反映
+        document.getElementById('today-quote-text').textContent = q ? `“${q}”` : '右上の「編集」から意識したい言葉を登録しよう';
         const lockQuoteEl = document.getElementById('lock-quote');
-        if (lockQuoteEl) {
-          lockQuoteEl.textContent = q ? `“${q}”` : '';
-          lockQuoteEl.dataset.hasQuote = q ? '1' : '0';
-        }
+        if (lockQuoteEl) { lockQuoteEl.textContent = q ? `“${q}”` : ''; lockQuoteEl.dataset.hasQuote = q ? '1' : '0'; }
 
-        // マイルール
         const rules = (state.mindset.rules || []).filter(r => r.trim());
         const rulesSec = document.getElementById('rules-section');
         const rulesUl = document.getElementById('today-rules-list');
         rulesUl.innerHTML = '';
-        if (rules.length === 0) {
-          rulesSec.style.display = 'none';
-        } else {
-          rulesSec.style.display = 'block';
-          rules.forEach(r => {
-            const li = document.createElement('li');
-            li.textContent = r;
-            rulesUl.appendChild(li);
-          });
-        }
+        rulesSec.style.display = rules.length ? 'block' : 'none';
+        rules.forEach(r => { const li = document.createElement('li'); li.textContent = r; rulesUl.appendChild(li); });
 
-        // 目標＆カウントダウン
         const goals = (state.mindset.goals || []).filter(g => g && (g.title || '').trim());
         const goalsSec = document.getElementById('goals-section');
         const goalsDiv = document.getElementById('today-goals-list');
         goalsDiv.innerHTML = '';
-        if (goals.length === 0) {
-          goalsSec.style.display = 'none';
-        } else {
-          goalsSec.style.display = 'block';
-          const now = new Date();
-          const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-          goals.forEach(g => {
-            let pill = '目標';
-            if (g.date && /^\d{4}-\d{2}-\d{2}$/.test(g.date)) {
-              const [y, m, d] = g.date.split('-').map(Number);
-              const diff = Math.ceil((new Date(y, m - 1, d).getTime() - todayZero) / 86400000);
-              if (diff > 0) pill = `あと${diff}日`;
-              else if (diff === 0) pill = '今日！';
-              else pill = `${Math.abs(diff)}日経過`;
-            }
-            const row = document.createElement('div');
-            row.className = 'goal-row';
-            row.innerHTML = `<span class="goal-name"></span><span class="goal-pill">${pill}</span>`;
-            row.querySelector('.goal-name').textContent = g.title.trim();
-            goalsDiv.appendChild(row);
-          });
-        }
+        goalsSec.style.display = goals.length ? 'block' : 'none';
+        const now = new Date(), todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        goals.forEach(g => {
+          let pill = '目標';
+          if (g.date && /^\d{4}-\d{2}-\d{2}$/.test(g.date)) {
+            const [y, m, d] = g.date.split('-').map(Number);
+            const diff = Math.ceil((new Date(y, m - 1, d).getTime() - todayZero) / 86400000);
+            pill = diff > 0 ? `あと${diff}日` : diff === 0 ? '今日！' : `${Math.abs(diff)}日経過`;
+          }
+          const row = document.createElement('div');
+          row.className = 'goal-row';
+          row.innerHTML = `<span class="goal-name"></span><span class="goal-pill">${pill}</span>`;
+          row.querySelector('.goal-name').textContent = g.title.trim();
+          goalsDiv.appendChild(row);
+        });
       }
+      document.getElementById('btn-next-quote').addEventListener('click', () => { quoteOffset++; renderMindset(); });
 
-      document.getElementById('btn-next-quote').addEventListener('click', () => {
-        quoteOffset++;
-        renderMindset();
-      });
-
-      // Mindset Editor Modal
       const mindsetModal = document.getElementById('mindset-modal');
       const editQuotesEl = document.getElementById('edit-quotes');
       const editRulesEl = document.getElementById('edit-rules');
       const editGoalsList = document.getElementById('edit-goals-list');
-
       function addGoalEditRow(title = '', date = '') {
         const row = document.createElement('div');
         row.style.cssText = 'display:grid;grid-template-columns:1fr 122px auto;gap:6px;align-items:center;';
-        row.innerHTML = `
-          <input type="text" class="input-line" data-g-title placeholder="目標を入力">
-          <input type="date" class="input-line" data-g-date style="padding:8px 6px;">
-          <button type="button" class="mini-btn" style="color:var(--danger);">×</button>
-        `;
+        row.innerHTML = `<input type="text" class="input-line" data-g-title placeholder="目標を入力"><input type="date" class="input-line" data-g-date style="padding:8px 6px;"><button type="button" class="mini-btn" style="color:var(--danger);">×</button>`;
         row.querySelector('[data-g-title]').value = title;
         row.querySelector('[data-g-date]').value = date;
         row.querySelector('button').addEventListener('click', () => row.remove());
         editGoalsList.appendChild(row);
       }
-
       document.getElementById('btn-open-mindset').addEventListener('click', () => {
         editQuotesEl.value = (state.mindset.quotes || []).join('\n');
         editRulesEl.value = (state.mindset.rules || []).join('\n');
         editGoalsList.innerHTML = '';
         const goals = state.mindset.goals || [];
-        if (goals.length === 0) addGoalEditRow('', '');
-        else goals.forEach(g => addGoalEditRow(g.title || '', g.date || ''));
+        if (goals.length === 0) addGoalEditRow('', ''); else goals.forEach(g => addGoalEditRow(g.title || '', g.date || ''));
         mindsetModal.classList.add('open');
       });
-
       document.getElementById('btn-add-goal-row').addEventListener('click', () => addGoalEditRow('', ''));
       document.getElementById('btn-mindset-cancel').addEventListener('click', () => mindsetModal.classList.remove('open'));
       document.getElementById('btn-mindset-save').addEventListener('click', () => {
-        const quotes = editQuotesEl.value.split('\n').map(s => s.trim()).filter(Boolean);
-        const rules = editRulesEl.value.split('\n').map(s => s.trim()).filter(Boolean);
-        const goals = Array.from(editGoalsList.children).map(row => ({
-          title: row.querySelector('[data-g-title]').value.trim(),
-          date: row.querySelector('[data-g-date]').value.trim()
-        })).filter(g => g.title);
-        state.mindset = { quotes, rules, goals };
-        saveState();
-        quoteOffset = 0;
-        renderMindset();
-        mindsetModal.classList.remove('open');
+        state.mindset = {
+          quotes: editQuotesEl.value.split('\n').map(s => s.trim()).filter(Boolean),
+          rules: editRulesEl.value.split('\n').map(s => s.trim()).filter(Boolean),
+          goals: Array.from(editGoalsList.children).map(row => ({ title: row.querySelector('[data-g-title]').value.trim(), date: row.querySelector('[data-g-date]').value.trim() })).filter(g => g.title)
+        };
+        saveState(); quoteOffset = 0; renderMindset(); mindsetModal.classList.remove('open');
         showToast('名言・ルール・目標を保存しました');
       });
 
@@ -1238,20 +1420,11 @@
           : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
       }
 
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg; el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
-      }
-
       let modalCb = null;
       function confirmModal(title, desc, onOk) {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-desc').textContent = desc;
-        modalCb = onOk;
-        document.getElementById('modal').classList.add('open');
+        modalCb = onOk; document.getElementById('modal').classList.add('open');
       }
       function closeModal() { document.getElementById('modal').classList.remove('open'); modalCb = null; }
       document.getElementById('modal-cancel').addEventListener('click', closeModal);
@@ -1261,39 +1434,24 @@
         let streak = 0;
         for (let i = 0; i < 365; i++) {
           const rec = state.days[getTodayKey(-i)];
-          const ok = rec && (getDayPct(rec) >= 100 || isDayMinimumAchieved(rec));
-          if (ok) streak++;
-          else if (i === 0) continue;
-          else break;
+          if (rec && (getDayPct(rec) >= 100 || isDayMinimumAchieved(rec))) streak++;
+          else if (i === 0) continue; else break;
         }
         return streak;
       }
 
       function renderCutoff(now) {
         const nowMin = now.getHours() * 60 + now.getMinutes();
-        const leftEl = document.getElementById('cutoff-left');
-        const rightEl = document.getElementById('cutoff-right');
-
-        if (nowMin < 15 * 60) {
-          const rem = 15 * 60 - nowMin;
-          leftEl.textContent = `☕ カフェインOK（15:00まであと${Math.floor(rem / 60)}h${rem % 60}m）`;
-        } else {
-          leftEl.textContent = '☕ カフェイン終了（睡眠優先）';
-        }
-
-        if (nowMin < 22 * 60) {
-          const rem = 22 * 60 - nowMin;
-          rightEl.textContent = `🌙 22:00切替まで${Math.floor(rem / 60)}h${rem % 60}m`;
-        } else {
-          rightEl.textContent = '🌙 22:30就寝目標タイム';
-        }
+        document.getElementById('cutoff-left').textContent = nowMin < 15 * 60
+          ? `☕ カフェインOK（15:00まであと${Math.floor((15 * 60 - nowMin) / 60)}h${(15 * 60 - nowMin) % 60}m）`
+          : '☕ カフェイン終了（睡眠優先）';
+        document.getElementById('cutoff-right').textContent = nowMin < 22 * 60
+          ? `🌙 22:00切替まで${Math.floor((22 * 60 - nowMin) / 60)}h${(22 * 60 - nowMin) % 60}m`
+          : '🌙 22:30就寝目標タイム';
       }
 
       function renderClockAndTimeline() {
-        const now = new Date();
-        const zone = getCurrentZone(now);
-        const nearestId = getNearestTimelineId(now);
-
+        const now = new Date(), zone = getCurrentZone(now), nearestId = getNearestTimelineId(now);
         document.getElementById('header-date').textContent = formatDateJp(now);
         document.getElementById('live-clock').textContent = formatClock(now);
         document.getElementById('live-zone').textContent = `現在の時間帯：${zone.label}`;
@@ -1305,114 +1463,63 @@
         TIMELINE_ITEMS.forEach(item => {
           const isNearest = item.id === nearestId;
           const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `tl-card ${isNearest ? 'is-nearest' : ''}`;
-          btn.innerHTML = `
-            <div class="tl-top"><span class="tl-time">${item.time}</span>${isNearest ? '<span class="tl-badge">NOW</span>' : ''}</div>
-            <div class="tl-title">${item.title}</div>
-            <div class="tl-desc">${item.desc}</div>
-          `;
+          btn.type = 'button'; btn.className = `tl-card ${isNearest ? 'is-nearest' : ''}`;
+          btn.innerHTML = `<div class="tl-top"><span class="tl-time">${item.time}</span>${isNearest ? '<span class="tl-badge">NOW</span>' : ''}</div><div class="tl-title">${item.title}</div><div class="tl-desc">${item.desc}</div>`;
           btn.addEventListener('click', () => jumpToBlock(item.block));
           tlRow.appendChild(btn);
         });
       }
 
       function jumpToBlock(blockId) {
-        openBlocks[blockId] = true;
-        renderRoutines();
+        openBlocks[blockId] = true; renderRoutines();
         const target = document.getElementById(`block-${blockId}`);
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       document.getElementById('btn-jump-now').addEventListener('click', () => jumpToBlock(getCurrentZone(new Date()).id));
 
       function renderRoutines() {
-        const nowZone = getCurrentZone(new Date()).id;
-        const rec = getDayRecord();
-        const blocks = getBlocks();
+        const nowZone = getCurrentZone(new Date()).id, rec = getDayRecord(), blocks = getBlocks();
         const container = document.getElementById('routine-container');
         container.innerHTML = '';
+        document.querySelectorAll('.seg-btn[data-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === rec.mode));
 
-        document.querySelectorAll('.seg-btn[data-mode]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.mode === rec.mode);
-        });
-
-        let totalDone = 0;
-        const totalItems = getTotalItems();
-
+        let totalDone = 0, totalItems = getTotalItems();
         blocks.forEach(block => {
-          const isNow = block.id === nowZone;
-          const isOpen = !!openBlocks[block.id];
+          const isNow = block.id === nowZone, isOpen = !!openBlocks[block.id];
           const doneCount = block.items.filter(it => rec.checks[it.id]).length;
           totalDone += doneCount;
 
           const el = document.createElement('section');
-          el.id = `block-${block.id}`;
-          el.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
-
+          el.id = `block-${block.id}`; el.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
           const head = document.createElement('button');
-          head.type = 'button';
-          head.className = 'block-header';
-          head.innerHTML = `
-            <div>
-              <div class="block-title-row"><span class="block-title">${block.title}</span>${isNow ? '<span class="now-badge">NOW</span>' : ''}</div>
-              <div class="block-sub">${block.sub}</div>
-            </div>
-            <div class="block-right">
-              <span class="block-stat">${doneCount} / ${block.items.length}</span>
-              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-          `;
+          head.type = 'button'; head.className = 'block-header';
+          head.innerHTML = `<div><div class="block-title-row"><span class="block-title">${block.title}</span>${isNow ? '<span class="now-badge">NOW</span>' : ''}</div><div class="block-sub">${block.sub}</div></div><div class="block-right"><span class="block-stat">${doneCount} / ${block.items.length}</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>`;
           head.addEventListener('click', () => { openBlocks[block.id] = !openBlocks[block.id]; renderRoutines(); });
 
-          const body = document.createElement('div');
-          body.className = 'block-body';
-
+          const body = document.createElement('div'); body.className = 'block-body';
           const allChecked = block.items.length > 0 && doneCount === block.items.length;
-          const bulkBar = document.createElement('div');
-          bulkBar.className = 'block-bulk-bar';
-          const bulkBtn = document.createElement('button');
-          bulkBtn.type = 'button';
-          bulkBtn.className = 'btn-bulk';
+          const bulkBar = document.createElement('div'); bulkBar.className = 'block-bulk-bar';
+          const bulkBtn = document.createElement('button'); bulkBtn.type = 'button'; bulkBtn.className = 'btn-bulk';
           bulkBtn.textContent = allChecked ? 'すべて未完了に戻す' : 'このブロックをまとめて完了';
-          bulkBtn.addEventListener('click', () => {
-            block.items.forEach(it => { rec.checks[it.id] = !allChecked; });
-            saveState();
-            refreshAllViews();
-          });
-          bulkBar.appendChild(bulkBtn);
-          body.appendChild(bulkBar);
+          bulkBtn.addEventListener('click', () => { block.items.forEach(it => { rec.checks[it.id] = !allChecked; }); saveState(); refreshAllViews(); });
+          bulkBar.appendChild(bulkBtn); body.appendChild(bulkBar);
 
           block.items.forEach(item => {
             const checked = !!rec.checks[item.id];
             const title = typeof item.title === 'object' ? (item.title[rec.mode] || item.title.weekday) : item.title;
             const detail = typeof item.detail === 'object' ? (item.detail[rec.mode] || item.detail.weekday) : item.detail;
-            const row = document.createElement('label');
-            row.className = 'check-row';
-            row.innerHTML = `
-              <input type="checkbox" ${checked ? 'checked' : ''}>
-              <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-              <div class="check-text">
-                <div class="check-title">${item.core ? '<span class="core-star">★</span>' : ''}<span>${title}</span></div>
-                <div class="check-detail">${detail || ''}</div>
-              </div>
-            `;
-            row.querySelector('input').addEventListener('change', (e) => {
-              rec.checks[item.id] = e.target.checked;
-              saveState();
-              refreshAllViews();
-            });
+            const row = document.createElement('label'); row.className = 'check-row';
+            row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-text"><div class="check-title">${item.core ? '<span class="core-star">★</span>' : ''}<span>${title}</span></div><div class="check-detail">${detail || ''}</div></div>`;
+            row.querySelector('input').addEventListener('change', (e) => { rec.checks[item.id] = e.target.checked; saveState(); refreshAllViews(); });
             body.appendChild(row);
           });
-
-          el.appendChild(head); el.appendChild(body);
-          container.appendChild(el);
+          el.appendChild(head); el.appendChild(body); container.appendChild(el);
         });
 
         const pct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0;
         document.getElementById('overall-pct').textContent = pct;
         document.getElementById('overall-done').textContent = totalDone;
         document.getElementById('overall-total').textContent = totalItems;
-
         const ringFill = document.getElementById('ring-fill');
         ringFill.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
         ringFill.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(2);
@@ -1421,25 +1528,13 @@
         const minBadge = document.getElementById('min-badge');
         minBadge.textContent = minOk ? '★ ミニマム達成（連続記録維持）' : '★ ミニマム未達成';
         minBadge.classList.toggle('is-ok', minOk);
-
         document.getElementById('streak-pill').classList.toggle('is-complete', pct === 100 || minOk);
-        const msgEl = document.getElementById('ring-status-msg');
-        if (pct === 100) msgEl.textContent = 'コンプリート！最高の仕上がり';
-        else if (minOk) msgEl.textContent = '最低限ライン突破！余裕があれば上乗せ';
-        else if (pct >= 40) msgEl.textContent = 'いいペースで進行中';
-        else msgEl.textContent = '今の時間帯から進めよう';
+        document.getElementById('ring-status-msg').textContent = pct === 100 ? 'コンプリート！最高の仕上がり' : minOk ? '最低限ライン突破！余裕があれば上乗せ' : pct >= 40 ? 'いいペースで進行中' : '今の時間帯から進めよう';
       }
 
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        saveState(); applyTheme();
-      });
-      document.querySelectorAll('.seg-btn[data-mode]').forEach(btn => {
-        btn.addEventListener('click', () => { getDayRecord().mode = btn.dataset.mode; saveState(); renderRoutines(); });
-      });
-      document.querySelectorAll('.guide-head').forEach(head => {
-        head.addEventListener('click', () => head.closest('.guide-card').classList.toggle('is-open'));
-      });
+      document.getElementById('btn-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); });
+      document.querySelectorAll('.seg-btn[data-mode]').forEach(btn => btn.addEventListener('click', () => { getDayRecord().mode = btn.dataset.mode; saveState(); renderRoutines(); }));
+      document.querySelectorAll('.guide-head').forEach(head => head.addEventListener('click', () => head.closest('.guide-card').classList.toggle('is-open')));
 
       // 朝3分タイマー
       const TIMER_STEPS = [
@@ -1467,93 +1562,54 @@
           if (timerRem <= 0) {
             if (navigator.vibrate) navigator.vibrate(120);
             timerIdx++;
-            if (timerIdx >= TIMER_STEPS.length) {
-              clearInterval(timerId); timerId = null; timerIdx = 0; timerRem = TIMER_STEPS[0].sec;
-              renderTimerUI(); showToast('むくみ抜き＆冷水仕上げ完了！'); return;
-            }
+            if (timerIdx >= TIMER_STEPS.length) { clearInterval(timerId); timerId = null; timerIdx = 0; timerRem = TIMER_STEPS[0].sec; renderTimerUI(); showToast('むくみ抜き＆冷水仕上げ完了！'); return; }
             timerRem = TIMER_STEPS[timerIdx].sec;
           }
           renderTimerUI();
         }, 1000);
         renderTimerUI();
       });
-      document.getElementById('btn-timer-reset').addEventListener('click', () => {
-        if (timerId) { clearInterval(timerId); timerId = null; }
-        timerIdx = 0; timerRem = TIMER_STEPS[0].sec; renderTimerUI();
-      });
+      document.getElementById('btn-timer-reset').addEventListener('click', () => { if (timerId) { clearInterval(timerId); timerId = null; } timerIdx = 0; timerRem = TIMER_STEPS[0].sec; renderTimerUI(); });
 
-      // メンテ＆在庫トラッカー
+      // メンテ＆在庫
       function renderMaintItem(dateStr, cycleDays, lastId, nextId) {
         const lastEl = document.getElementById(lastId), nextEl = document.getElementById(nextId);
-        if (!dateStr) {
-          lastEl.textContent = '最終実施：未記録'; nextEl.textContent = `次回目安（${cycleDays}日後）：未設定`; nextEl.className = 'maint-badge'; return;
-        }
-        const [y, m, d] = dateStr.split('-').map(Number);
-        const nextDt = new Date(y, m - 1, d + cycleDays);
-        const today = new Date();
+        if (!dateStr) { lastEl.textContent = '最終実施：未記録'; nextEl.textContent = `次回目安（${cycleDays}日後）：未設定`; nextEl.className = 'maint-badge'; return; }
+        const [y, m, d] = dateStr.split('-').map(Number), nextDt = new Date(y, m - 1, d + cycleDays), today = new Date();
         const diffDays = Math.ceil((nextDt.getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86400000);
         lastEl.textContent = `最終実施：${y}/${m}/${d}`;
         const nextStr = `${nextDt.getFullYear()}/${nextDt.getMonth() + 1}/${nextDt.getDate()}`;
         nextEl.textContent = diffDays <= 0 ? `次回目安：${nextStr}（実施タイミング）` : `次回目安：${nextStr}（あと${diffDays}日）`;
         nextEl.className = `maint-badge ${diffDays <= 0 ? 'is-due' : ''}`;
       }
-      function renderMaint() {
-        renderMaintItem(state.maintBrowDate, 14, 'maint-brow-last', 'maint-brow-next');
-        renderMaintItem(state.maintCutDate, 30, 'maint-cut-last', 'maint-cut-next');
-      }
+      function renderMaint() { renderMaintItem(state.maintBrowDate, 14, 'maint-brow-last', 'maint-brow-next'); renderMaintItem(state.maintCutDate, 30, 'maint-cut-last', 'maint-cut-next'); }
       document.getElementById('btn-maint-brow').addEventListener('click', () => { state.maintBrowDate = getTodayKey(); saveState(); renderMaint(); showToast('平行眉メンテを記録しました'); });
       document.getElementById('btn-maint-cut').addEventListener('click', () => { state.maintCutDate = getTodayKey(); saveState(); renderMaint(); showToast('カット・調整を記録しました'); });
 
       function renderSupplies() {
-        const list = document.getElementById('supply-list');
-        list.innerHTML = '';
-        const today = new Date();
-        const todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-
+        const list = document.getElementById('supply-list'); list.innerHTML = '';
+        const today = new Date(), todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
         state.supplies.forEach((sup, idx) => {
           let badgeText = `目安${sup.cycleDays}日：未開封`, isDue = false, subText = '開封日：未記録';
           if (sup.openedDate) {
             const [y, m, d] = sup.openedDate.split('-').map(Number);
-            const endDt = new Date(y, m - 1, d + Number(sup.cycleDays || 30));
-            const rem = Math.ceil((endDt.getTime() - todayZero) / 86400000);
+            const rem = Math.ceil((new Date(y, m - 1, d + Number(sup.cycleDays || 30)).getTime() - todayZero) / 86400000);
             subText = `開封日：${y}/${m}/${d}（${sup.cycleDays}日目安）`;
-            if (rem <= 0) { badgeText = '買い替え時期'; isDue = true; }
-            else if (rem <= 5) { badgeText = `残り${rem}日（そろそろ補充）`; isDue = true; }
-            else { badgeText = `残りあと${rem}日`; }
+            if (rem <= 0) { badgeText = '買い替え時期'; isDue = true; } else if (rem <= 5) { badgeText = `残り${rem}日（そろそろ補充）`; isDue = true; } else { badgeText = `残りあと${rem}日`; }
           }
-          const row = document.createElement('div');
-          row.className = 'maint-status';
-          row.innerHTML = `
-            <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:700;">${sup.name}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${subText}</div>
-              <div class="maint-badge ${isDue ? 'is-due' : ''}">${badgeText}</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button type="button" class="mini-btn" data-sup-open="${idx}" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);">今日開封</button>
-              <button type="button" class="mini-btn" data-sup-del="${idx}" style="color:var(--danger);">削除</button>
-            </div>
-          `;
-          row.querySelector('[data-sup-open]').addEventListener('click', () => {
-            state.supplies[idx].openedDate = getTodayKey();
-            saveState(); renderSupplies(); showToast(`${sup.name}の開封日を記録`);
-          });
-          row.querySelector('[data-sup-del]').addEventListener('click', () => {
-            state.supplies.splice(idx, 1);
-            saveState(); renderSupplies();
-          });
+          const row = document.createElement('div'); row.className = 'maint-status';
+          row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${sup.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">${subText}</div><div class="maint-badge ${isDue ? 'is-due' : ''}">${badgeText}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);">今日開封</button><button type="button" class="mini-btn" data-sup-del style="color:var(--danger);">削除</button></div>`;
+          row.querySelector('[data-sup-open]').addEventListener('click', () => { state.supplies[idx].openedDate = getTodayKey(); saveState(); renderSupplies(); showToast(`${sup.name}の開封日を記録`); });
+          row.querySelector('[data-sup-del]').addEventListener('click', () => { state.supplies.splice(idx, 1); saveState(); renderSupplies(); });
           list.appendChild(row);
         });
       }
       document.getElementById('btn-supply-add').addEventListener('click', () => {
-        const nameEl = document.getElementById('supply-new-name');
-        const daysEl = document.getElementById('supply-new-days');
-        const name = nameEl.value.trim();
-        const days = Math.max(1, parseInt(daysEl.value, 10) || 30);
+        const nameEl = document.getElementById('supply-new-name'), daysEl = document.getElementById('supply-new-days');
+        const name = nameEl.value.trim(), days = Math.max(1, parseInt(daysEl.value, 10) || 30);
         if (!name) return showToast('品名を入力してください');
         state.supplies.push({ id: 'sup_' + Date.now(), name, cycleDays: days, openedDate: getTodayKey() });
-        nameEl.value = '';
-        saveState(); renderSupplies(); showToast(`${name}を追加しました`);
+        nameEl.value = ''; saveState(); renderSupplies(); showToast(`${name}を追加しました`);
       });
 
       // スコア・RPE・PDCA・メモ
@@ -1563,382 +1619,175 @@
           const val = (rec.scores || {})[row.dataset.scoreKey] || 0;
           row.querySelectorAll('.score-dot').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.val) === val));
         });
-        document.querySelectorAll('.rpe-btn').forEach(btn => {
-          btn.classList.toggle('active', rec.rpe === btn.dataset.rpe);
-        });
+        document.querySelectorAll('.rpe-btn').forEach(btn => btn.classList.toggle('active', rec.rpe === btn.dataset.rpe));
       }
       document.querySelectorAll('.score-row[data-score-key]').forEach(row => {
         const key = row.dataset.scoreKey;
-        row.querySelectorAll('.score-dot').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const rec = getDayRecord(), v = Number(btn.dataset.val);
-            rec.scores[key] = rec.scores[key] === v ? 0 : v;
-            saveState(); refreshAllViews();
-          });
-        });
+        row.querySelectorAll('.score-dot').forEach(btn => btn.addEventListener('click', () => { const rec = getDayRecord(), v = Number(btn.dataset.val); rec.scores[key] = rec.scores[key] === v ? 0 : v; saveState(); refreshAllViews(); }));
       });
-      document.querySelectorAll('.rpe-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = getDayRecord();
-          rec.rpe = rec.rpe === btn.dataset.rpe ? '' : btn.dataset.rpe;
-          saveState(); refreshAllViews();
-        });
-      });
+      document.querySelectorAll('.rpe-btn').forEach(btn => btn.addEventListener('click', () => { const rec = getDayRecord(); rec.rpe = rec.rpe === btn.dataset.rpe ? '' : btn.dataset.rpe; saveState(); refreshAllViews(); }));
 
-      const goodEl = document.getElementById('daily-good');
-      const nextEl = document.getElementById('daily-next');
-      const memoEl = document.getElementById('daily-memo');
-      const savedBadge = document.getElementById('memo-saved');
+      const goodEl = document.getElementById('daily-good'), nextEl = document.getElementById('daily-next'), memoEl = document.getElementById('daily-memo'), savedBadge = document.getElementById('memo-saved');
       let memoSaveTimer = null;
-
-      function renderMemo() {
-        const rec = getDayRecord();
-        document.getElementById('memo-date-label').textContent = getTodayKey();
-        goodEl.value = rec.good || '';
-        nextEl.value = rec.next || '';
-        memoEl.value = rec.memo || '';
-      }
+      function renderMemo() { const rec = getDayRecord(); document.getElementById('memo-date-label').textContent = getTodayKey(); goodEl.value = rec.good || ''; nextEl.value = rec.next || ''; memoEl.value = rec.memo || ''; }
       function onTextSave() {
-        const rec = getDayRecord();
-        rec.good = goodEl.value; rec.next = nextEl.value; rec.memo = memoEl.value;
-        saveState();
-        savedBadge.textContent = '保存中...';
-        clearTimeout(memoSaveTimer);
+        const rec = getDayRecord(); rec.good = goodEl.value; rec.next = nextEl.value; rec.memo = memoEl.value; saveState();
+        savedBadge.textContent = '保存中...'; clearTimeout(memoSaveTimer);
         memoSaveTimer = setTimeout(() => { savedBadge.textContent = '保存済み'; renderHistory(); }, 350);
       }
       [goodEl, nextEl, memoEl].forEach(el => el.addEventListener('input', onTextSave));
 
       // インサイト＆つまずき分析
       function renderAnalytics() {
-        const insightEl = document.getElementById('insight-box');
-        const weakEl = document.getElementById('weak-list');
+        const insightEl = document.getElementById('insight-box'), weakEl = document.getElementById('weak-list');
         weakEl.innerHTML = '';
-
-        const highScores = [], lowScores = [];
-        const allItems = getAllItems();
-        const itemMiss = {};
+        const highScores = [], lowScores = [], allItems = getAllItems(), itemMiss = {};
         allItems.forEach(it => { itemMiss[it.id] = { title: typeof it.title === 'object' ? it.title.weekday : it.title, miss: 0 }; });
-        const wdaySum = [0, 0, 0, 0, 0, 0, 0], wdayCnt = [0, 0, 0, 0, 0, 0, 0];
-        let recordedDays = 0;
+        const wdaySum = [0,0,0,0,0,0,0], wdayCnt = [0,0,0,0,0,0,0]; let recordedDays = 0;
 
         for (let i = 0; i < 30; i++) {
-          const key = getTodayKey(-i);
-          const rec = state.days[key];
-          if (!rec) continue;
-          const pct = getDayPct(rec);
-          const avg = getDayScoreAvg(rec);
-          if (avg !== null) {
-            if (pct >= 80) highScores.push(avg);
-            else lowScores.push(avg);
-          }
+          const rec = state.days[getTodayKey(-i)]; if (!rec) continue;
+          const pct = getDayPct(rec), avg = getDayScoreAvg(rec);
+          if (avg !== null) { if (pct >= 80) highScores.push(avg); else lowScores.push(avg); }
           if (pct > 0 || avg !== null) {
-            recordedDays++;
-            const d = new Date(); d.setDate(d.getDate() - i);
+            recordedDays++; const d = new Date(); d.setDate(d.getDate() - i);
             wdaySum[d.getDay()] += pct; wdayCnt[d.getDay()]++;
             allItems.forEach(it => { if (!rec.checks || !rec.checks[it.id]) itemMiss[it.id].miss++; });
           }
         }
-
         if (highScores.length >= 2 && lowScores.length >= 2) {
-          const hAvg = highScores.reduce((a, b) => a + b, 0) / highScores.length;
-          const lAvg = lowScores.reduce((a, b) => a + b, 0) / lowScores.length;
-          const diff = hAvg - lAvg;
-          insightEl.textContent = diff >= 0.1
-            ? `💡 達成率80%以上の日は、体調平均が +${diff.toFixed(1)} 高い傾向です（★${hAvg.toFixed(1)} vs ★${lAvg.toFixed(1)}）`
-            : `💡 達成率80%以上の日の体調平均は ★${hAvg.toFixed(1)} です。睡眠・負荷とのバランスも見てみよう`;
-        } else {
-          insightEl.textContent = '💡 達成率と体調スコアを数日記録すると、自分の勝ちパターン（相関インサイト）がここに自動表示されます。';
-        }
+          const hAvg = highScores.reduce((a, b) => a + b, 0) / highScores.length, lAvg = lowScores.reduce((a, b) => a + b, 0) / lowScores.length, diff = hAvg - lAvg;
+          insightEl.textContent = diff >= 0.1 ? `💡 達成率80%以上の日は、体調平均が +${diff.toFixed(1)} 高い傾向です（★${hAvg.toFixed(1)} vs ★${lAvg.toFixed(1)}）` : `💡 達成率80%以上の日の体調平均は ★${hAvg.toFixed(1)} です。睡眠・負荷とのバランスも見てみよう`;
+        } else { insightEl.textContent = '💡 達成率と体調スコアを数日記録すると、自分の勝ちパターン（相関インサイト）が自動表示されます。'; }
 
         if (recordedDays >= 2) {
-          const worst = Object.values(itemMiss).sort((a, b) => b.miss - a.miss).slice(0, 3);
-          worst.forEach((w, idx) => {
-            const div = document.createElement('div');
-            div.className = 'weak-item';
-            div.innerHTML = `<span>抜けやすい ${idx + 1}位：${w.title}</span><strong>未達 ${w.miss}回</strong>`;
-            weakEl.appendChild(div);
+          Object.values(itemMiss).sort((a, b) => b.miss - a.miss).slice(0, 3).forEach((w, idx) => {
+            const div = document.createElement('div'); div.className = 'weak-item';
+            div.innerHTML = `<span>抜けやすい ${idx + 1}位：${w.title}</span><strong>未達 ${w.miss}回</strong>`; weakEl.appendChild(div);
           });
-          const daysJp = ['日', '月', '火', '水', '木', '金', '土'];
-          let minW = -1, minAvg = 101;
-          for (let w = 0; w < 7; w++) {
-            if (wdayCnt[w] > 0) {
-              const a = wdaySum[w] / wdayCnt[w];
-              if (a < minAvg) { minAvg = a; minW = w; }
-            }
-          }
-          if (minW >= 0) {
-            const div = document.createElement('div');
-            div.className = 'weak-item';
-            div.innerHTML = `<span>落ちやすい曜日</span><strong>${daysJp[minW]}曜（平均 ${Math.round(minAvg)}%）</strong>`;
-            weakEl.appendChild(div);
-          }
-        } else {
-          weakEl.innerHTML = '<div style="font-size:11px;color:var(--muted);">2日以上記録すると「抜けやすい項目」と「落ちやすい曜日」が表示されます</div>';
-        }
+          const daysJp = ['日','月','火','水','木','金','土']; let minW = -1, minAvg = 101;
+          for (let w = 0; w < 7; w++) if (wdayCnt[w] > 0 && wdaySum[w] / wdayCnt[w] < minAvg) { minAvg = wdaySum[w] / wdayCnt[w]; minW = w; }
+          if (minW >= 0) { const div = document.createElement('div'); div.className = 'weak-item'; div.innerHTML = `<span>落ちやすい曜日</span><strong>${daysJp[minW]}曜（平均 ${Math.round(minAvg)}%）</strong>`; weakEl.appendChild(div); }
+        } else { weakEl.innerHTML = '<div style="font-size:11px;color:var(--muted);">2日以上記録すると「抜けやすい項目」と「落ちやすい曜日」が表示されます</div>'; }
       }
 
-      // 14日 / 30日 折れ線グラフ
       function renderTrendChart() {
-        const svg = document.getElementById('trend-chart');
-        const W = 320, H = 135, padL = 10, padR = 10, padT = 14, padB = 20;
-        const innerW = W - padL - padR, innerH = H - padT - padB;
-        const n = chartRange;
+        const svg = document.getElementById('trend-chart'), W = 320, H = 135, padL = 10, padR = 10, padT = 14, padB = 20, innerW = W - padL - padR, innerH = H - padT - padB, n = chartRange;
         const pctPts = [], scorePts = [];
-
         for (let i = n - 1; i >= 0; i--) {
-          const idx = (n - 1) - i;
-          const x = padL + (n > 1 ? (idx / (n - 1)) * innerW : 0);
-          const rec = state.days[getTodayKey(-i)];
-          const pct = rec ? getDayPct(rec) : 0;
-          const yPct = padT + innerH * (1 - pct / 100);
-          pctPts.push(`${x.toFixed(1)},${yPct.toFixed(1)}`);
-
+          const x = padL + (n > 1 ? (((n - 1) - i) / (n - 1)) * innerW : 0), rec = state.days[getTodayKey(-i)];
+          pctPts.push(`${x.toFixed(1)},${(padT + innerH * (1 - (rec ? getDayPct(rec) : 0) / 100)).toFixed(1)}`);
           const avg = getDayScoreAvg(rec);
-          if (avg !== null) {
-            const ySc = padT + innerH * (1 - (avg - 1) / 4);
-            scorePts.push(`${x.toFixed(1)},${ySc.toFixed(1)}`);
-          }
+          if (avg !== null) scorePts.push(`${x.toFixed(1)},${(padT + innerH * (1 - (avg - 1) / 4)).toFixed(1)}`);
         }
-
-        const gridLines = [0, 50, 100].map(v => {
-          const y = padT + innerH * (1 - v / 100);
-          return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>`;
-        }).join('');
-
-        svg.innerHTML = `
-          ${gridLines}
-          <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pctPts.join(' ')}"/>
-          ${scorePts.length >= 2 ? `<polyline fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${scorePts.join(' ')}"/>` : ''}
-          <text x="${padL}" y="${H - 4}" font-size="9" fill="var(--muted)">${n}日前</text>
-          <text x="${W - padR}" y="${H - 4}" font-size="9" fill="var(--muted)" text-anchor="end">今日</text>
-        `;
+        const gridLines = [0, 50, 100].map(v => `<line x1="${padL}" y1="${padT + innerH * (1 - v / 100)}" x2="${W - padR}" y2="${padT + innerH * (1 - v / 100)}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>`).join('');
+        svg.innerHTML = `${gridLines}<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pctPts.join(' ')}"/>${scorePts.length >= 2 ? `<polyline fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${scorePts.join(' ')}"/>` : ''}<text x="${padL}" y="${H - 4}" font-size="9" fill="var(--muted)">${n}日前</text><text x="${W - padR}" y="${H - 4}" font-size="9" fill="var(--muted)" text-anchor="end">今日</text>`;
       }
-      document.querySelectorAll('.chart-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          chartRange = Number(btn.dataset.range);
-          document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.range) === chartRange));
-          renderTrendChart();
-        });
-      });
+      document.querySelectorAll('.chart-tab').forEach(btn => btn.addEventListener('click', () => { chartRange = Number(btn.dataset.range); document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.range) === chartRange)); renderTrendChart(); }));
 
-      // 月間ヒートマップ
       function renderHeatmap() {
         const now = new Date(), year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate();
         document.getElementById('heatmap-month-label').textContent = `${year}年${month + 1}月`;
-        const grid = document.getElementById('heatmap-grid');
-        grid.innerHTML = '';
-        ['日', '月', '火', '水', '木', '金', '土'].forEach(w => {
-          const el = document.createElement('div'); el.className = 'hm-wday'; el.textContent = w; grid.appendChild(el);
-        });
-        const firstDay = new Date(year, month, 1).getDay();
-        const lastDate = new Date(year, month + 1, 0).getDate();
-        for (let i = 0; i < firstDay; i++) { const e = document.createElement('div'); e.className = 'hm-cell is-empty'; grid.appendChild(e); }
-        for (let d = 1; d <= lastDate; d++) {
-          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const pct = getDayPct(state.days[key]);
-          let lv = pct >= 100 ? 'lv-3' : pct >= 50 ? 'lv-2' : pct > 0 ? 'lv-1' : '';
+        const grid = document.getElementById('heatmap-grid'); grid.innerHTML = '';
+        ['日','月','火','水','木','金','土'].forEach(w => { const el = document.createElement('div'); el.className = 'hm-wday'; el.textContent = w; grid.appendChild(el); });
+        for (let i = 0; i < new Date(year, month, 1).getDay(); i++) { const e = document.createElement('div'); e.className = 'hm-cell is-empty'; grid.appendChild(e); }
+        for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+          const pct = getDayPct(state.days[`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`]);
           const cell = document.createElement('div');
-          cell.className = `hm-cell ${lv} ${d === todayDate ? 'is-today' : ''}`;
-          cell.textContent = d;
-          grid.appendChild(cell);
+          cell.className = `hm-cell ${pct >= 100 ? 'lv-3' : pct >= 50 ? 'lv-2' : pct > 0 ? 'lv-1' : ''} ${d === todayDate ? 'is-today' : ''}`;
+          cell.textContent = d; grid.appendChild(cell);
         }
       }
 
-      // 7日間履歴＆過去メモ
       function renderHistory() {
-        const barsEl = document.getElementById('history-bars');
-        const memoListEl = document.getElementById('past-memo-list');
+        const barsEl = document.getElementById('history-bars'), memoListEl = document.getElementById('past-memo-list');
         barsEl.innerHTML = ''; memoListEl.innerHTML = '';
-        const daysJp = ['日', '月', '火', '水', '木', '金', '土'];
-        const rpeMap = { off: '休', light: '軽', mid: '中', hard: '強' };
-
+        const daysJp = ['日','月','火','水','木','金','土'], rpeMap = { off: '休', light: '軽', mid: '中', hard: '強' };
         for (let i = 0; i < 7; i++) {
           const d = new Date(); d.setDate(d.getDate() - i);
-          const rec = state.days[getTodayKey(-i)];
-          const pct = getDayPct(rec);
-          const avg = getDayScoreAvg(rec);
-          const label = i === 0 ? '今日' : `${d.getMonth() + 1}/${d.getDate()}(${daysJp[d.getDay()]})`;
-          const row = document.createElement('div');
-          row.className = 'hbar-row';
-          row.innerHTML = `
-            <span class="hbar-date">${label}</span>
-            <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
-            <span class="hbar-pct">${pct}%</span>
-            <span class="hbar-score">${avg !== null ? '★' + avg.toFixed(1) : '--'}</span>
-            <span class="hbar-rpe">${(rec && rpeMap[rec.rpe]) || '-'}</span>
-          `;
+          const rec = state.days[getTodayKey(-i)], pct = getDayPct(rec), avg = getDayScoreAvg(rec);
+          const row = document.createElement('div'); row.className = 'hbar-row';
+          row.innerHTML = `<span class="hbar-date">${i === 0 ? '今日' : `${d.getMonth() + 1}/${d.getDate()}(${daysJp[d.getDay()]})`}</span><div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div><span class="hbar-pct">${pct}%</span><span class="hbar-score">${avg !== null ? '★' + avg.toFixed(1) : '--'}</span><span class="hbar-rpe">${(rec && rpeMap[rec.rpe]) || '-'}</span>`;
           barsEl.appendChild(row);
         }
-
-        const memoKeys = Object.keys(state.days)
-          .filter(k => {
-            const r = state.days[k];
-            return r && ((r.memo || '').trim() || (r.good || '').trim() || (r.next || '').trim());
-          })
-          .sort((a, b) => b.localeCompare(a)).slice(0, 14);
-
-        if (memoKeys.length === 0) {
-          memoListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">まだメモはありません</div>';
-        } else {
-          memoKeys.forEach(k => {
-            const r = state.days[k];
-            const lines = [];
-            if ((r.good || '').trim()) lines.push(`Good：${r.good.trim()}`);
-            if ((r.next || '').trim()) lines.push(`Next：${r.next.trim()}`);
-            if ((r.memo || '').trim()) lines.push(r.memo.trim());
-            const item = document.createElement('div');
-            item.className = 'past-memo-item';
-            item.innerHTML = `<div class="past-memo-date">${k}</div><div class="past-memo-text"></div>`;
-            item.querySelector('.past-memo-text').textContent = lines.join('\n');
-            memoListEl.appendChild(item);
-          });
-        }
+        const memoKeys = Object.keys(state.days).filter(k => { const r = state.days[k]; return r && ((r.memo || '').trim() || (r.good || '').trim() || (r.next || '').trim()); }).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+        if (memoKeys.length === 0) memoListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">まだメモはありません</div>';
+        else memoKeys.forEach(k => {
+          const r = state.days[k], lines = [];
+          if ((r.good || '').trim()) lines.push(`Good：${r.good.trim()}`);
+          if ((r.next || '').trim()) lines.push(`Next：${r.next.trim()}`);
+          if ((r.memo || '').trim()) lines.push(r.memo.trim());
+          const item = document.createElement('div'); item.className = 'past-memo-item';
+          item.innerHTML = `<div class="past-memo-date">${k}</div><div class="past-memo-text"></div>`;
+          item.querySelector('.past-memo-text').textContent = lines.join('\n'); memoListEl.appendChild(item);
+        });
       }
 
       // カスタム項目エディタ
       let editBlockId = 'morning';
       const editorModal = document.getElementById('editor-modal');
-      function ensureCustomBlocks() {
-        if (!state.customBlocks) state.customBlocks = clone(DEFAULT_BLOCKS);
-      }
+      function ensureCustomBlocks() { if (!state.customBlocks) state.customBlocks = clone(DEFAULT_BLOCKS); }
       function renderEditorList() {
         ensureCustomBlocks();
-        const block = state.customBlocks.find(b => b.id === editBlockId);
-        const list = document.getElementById('editor-list');
+        const block = state.customBlocks.find(b => b.id === editBlockId), list = document.getElementById('editor-list');
         list.innerHTML = '';
         block.items.forEach((it, idx) => {
           const titleVal = typeof it.title === 'object' ? it.title.weekday : it.title;
           const detailVal = typeof it.detail === 'object' ? it.detail.weekday : (it.detail || '');
-          const row = document.createElement('div');
-          row.className = 'edit-item-row';
-          row.innerHTML = `
-            <div class="edit-item-head">
-              <button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button>
-              <div style="display:flex;gap:4px;">
-                <button type="button" class="mini-btn" data-ed-up>↑</button>
-                <button type="button" class="mini-btn" data-ed-down>↓</button>
-                <button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button>
-              </div>
-            </div>
-            <input type="text" class="input-line" data-ed-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="項目名">
-            <input type="text" class="input-line" data-ed-detail value="${detailVal.replace(/"/g, '&quot;')}" placeholder="詳細メモ">
-          `;
+          const row = document.createElement('div'); row.className = 'edit-item-row';
+          row.innerHTML = `<div class="edit-item-head"><button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button><div style="display:flex;gap:4px;"><button type="button" class="mini-btn" data-ed-up>↑</button><button type="button" class="mini-btn" data-ed-down>↓</button><button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button></div></div><input type="text" class="input-line" data-ed-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="項目名"><input type="text" class="input-line" data-ed-detail value="${detailVal.replace(/"/g, '&quot;')}" placeholder="詳細メモ">`;
           row.querySelector('[data-ed-star]').addEventListener('click', () => { it.core = !it.core; saveState(); renderEditorList(); });
-          row.querySelector('[data-ed-up]').addEventListener('click', () => {
-            if (idx === 0) return;
-            [block.items[idx - 1], block.items[idx]] = [block.items[idx], block.items[idx - 1]];
-            saveState(); renderEditorList();
-          });
-          row.querySelector('[data-ed-down]').addEventListener('click', () => {
-            if (idx >= block.items.length - 1) return;
-            [block.items[idx + 1], block.items[idx]] = [block.items[idx], block.items[idx + 1]];
-            saveState(); renderEditorList();
-          });
-          row.querySelector('[data-ed-del]').addEventListener('click', () => {
-            block.items.splice(idx, 1); saveState(); renderEditorList();
-          });
+          row.querySelector('[data-ed-up]').addEventListener('click', () => { if (idx === 0) return; [block.items[idx-1], block.items[idx]] = [block.items[idx], block.items[idx-1]]; saveState(); renderEditorList(); });
+          row.querySelector('[data-ed-down]').addEventListener('click', () => { if (idx >= block.items.length - 1) return; [block.items[idx+1], block.items[idx]] = [block.items[idx], block.items[idx+1]]; saveState(); renderEditorList(); });
+          row.querySelector('[data-ed-del]').addEventListener('click', () => { block.items.splice(idx, 1); saveState(); renderEditorList(); });
           row.querySelector('[data-ed-title]').addEventListener('input', (e) => { it.title = e.target.value; saveState(); });
           row.querySelector('[data-ed-detail]').addEventListener('input', (e) => { it.detail = e.target.value; saveState(); });
           list.appendChild(row);
         });
       }
-      document.getElementById('btn-open-editor').addEventListener('click', () => {
-        editorModal.classList.add('open'); renderEditorList();
-      });
-      document.getElementById('btn-editor-close').addEventListener('click', () => {
-        editorModal.classList.remove('open'); refreshAllViews(); showToast('カスタム項目を反映しました');
-      });
-      document.getElementById('btn-editor-add').addEventListener('click', () => {
-        ensureCustomBlocks();
-        const block = state.customBlocks.find(b => b.id === editBlockId);
-        block.items.push({ id: 'c_' + Date.now(), core: false, title: '新しい項目', detail: '' });
-        saveState(); renderEditorList();
-      });
-      document.getElementById('btn-editor-reset').addEventListener('click', () => {
-        if (!confirm('ルーティン項目を初期設定に戻しますか？')) return;
-        state.customBlocks = null; saveState(); renderEditorList();
-      });
-      document.querySelectorAll('[data-edit-block]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          editBlockId = btn.dataset.editBlock;
-          document.querySelectorAll('[data-edit-block]').forEach(b => b.classList.toggle('active', b.dataset.editBlock === editBlockId));
-          renderEditorList();
-        });
-      });
+      document.getElementById('btn-open-editor').addEventListener('click', () => { editorModal.classList.add('open'); renderEditorList(); });
+      document.getElementById('btn-editor-close').addEventListener('click', () => { editorModal.classList.remove('open'); refreshAllViews(); showToast('カスタム項目を反映しました'); });
+      document.getElementById('btn-editor-add').addEventListener('click', () => { ensureCustomBlocks(); state.customBlocks.find(b => b.id === editBlockId).items.push({ id: 'c_' + Date.now(), core: false, title: '新しい項目', detail: '' }); saveState(); renderEditorList(); });
+      document.getElementById('btn-editor-reset').addEventListener('click', () => { if (!confirm('ルーティン項目を初期設定に戻しますか？')) return; state.customBlocks = null; saveState(); renderEditorList(); });
+      document.querySelectorAll('[data-edit-block]').forEach(btn => btn.addEventListener('click', () => { editBlockId = btn.dataset.editBlock; document.querySelectorAll('[data-edit-block]').forEach(b => b.classList.toggle('active', b.dataset.editBlock === editBlockId)); renderEditorList(); }));
 
       // Export / Import / Reset
       document.getElementById('btn-export').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `conditioning-backup-${getTodayKey()}.json`; a.click();
-        URL.revokeObjectURL(url); showToast('バックアップを書き出しました');
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `conditioning-backup-${getTodayKey()}.json`; a.click(); URL.revokeObjectURL(url); showToast('バックアップを書き出しました');
       });
       document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file').click());
       document.getElementById('import-file').addEventListener('change', (e) => {
         const file = e.target.files[0]; if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(reader.result);
-            if (!data || typeof data !== 'object') throw new Error('Invalid');
-            state = { ...defaultState(), ...data, days: data.days || {} };
-            saveState(); initApp(); showToast('バックアップを読み込みました');
-          } catch (err) { showToast('読み込みに失敗しました'); }
-        };
+        reader.onload = () => { try { const data = JSON.parse(reader.result); if (!data || typeof data !== 'object') throw new Error(); state = { ...defaultState(), ...data, days: data.days || {} }; saveState(); initApp(); showToast('バックアップを読み込みました'); } catch (err) { showToast('読み込みに失敗しました'); } };
         reader.readAsText(file); e.target.value = '';
       });
-      document.getElementById('btn-reset-today').addEventListener('click', () => {
-        confirmModal('今日のチェックをリセット', '今日のチェック状態をすべて未完了に戻しますか？', () => {
-          getDayRecord().checks = {}; saveState(); refreshAllViews(); showToast('今日のチェックをリセットしました');
-        });
-      });
+      document.getElementById('btn-reset-today').addEventListener('click', () => confirmModal('今日のチェックをリセット', '今日のチェック状態をすべて未完了に戻しますか？', () => { getDayRecord().checks = {}; saveState(); refreshAllViews(); showToast('今日のチェックをリセットしました'); }));
 
-      // Bottom Nav
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-          document.getElementById(`pane-${tab}`).classList.add('active');
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(`pane-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
 
-      function refreshAllViews() {
-        renderClockAndTimeline();
-        renderMindset();
-        renderRoutines();
-        renderScoresAndRpe();
-        renderAnalytics();
-        renderTrendChart();
-        renderHeatmap();
-        renderHistory();
-      }
+      function refreshAllViews() { renderClockAndTimeline(); renderMindset(); renderRoutines(); renderScoresAndRpe(); renderAnalytics(); renderTrendChart(); renderHeatmap(); renderHistory(); }
 
       let currentDayKey = getTodayKey();
       function initApp() {
         applyTheme();
         const zoneId = getCurrentZone(new Date()).id;
-        openBlocks.morning = zoneId === 'morning';
-        openBlocks.day = zoneId === 'day';
-        openBlocks.night = zoneId === 'night';
-        renderTimerUI();
-        renderMaint();
-        renderSupplies();
-        renderMemo();
-        refreshAllViews();
+        openBlocks.morning = zoneId === 'morning'; openBlocks.day = zoneId === 'day'; openBlocks.night = zoneId === 'night';
+        renderVideos(); renderTimerUI(); renderMaint(); renderSupplies(); renderMemo(); refreshAllViews();
       }
       initApp();
 
       setInterval(() => {
         const key = getTodayKey();
         if (key !== currentDayKey) { currentDayKey = key; initApp(); }
-        else {
-          const now = new Date();
-          document.getElementById('live-clock').textContent = formatClock(now);
-          document.getElementById('live-zone').textContent = `現在の時間帯：${getCurrentZone(now).label}`;
-          renderCutoff(now);
-        }
+        else { const now = new Date(); document.getElementById('live-clock').textContent = formatClock(now); document.getElementById('live-zone').textContent = `現在の時間帯：${getCurrentZone(now).label}`; renderCutoff(now); }
       }, 1000);
     })();
   </script>
@@ -1947,56 +1796,23 @@
   <script>
     (function () {
       const LOCK_KEY = 'conditioning_lock_v1';
-      const lockScreenEl = document.getElementById('lock-screen');
-      const lockTitleEl = document.getElementById('lock-title');
-      const lockQuoteEl = document.getElementById('lock-quote');
-      const lockSubEl = document.getElementById('lock-sub');
-      const lockErrorEl = document.getElementById('lock-error');
-      const pinDotsWrap = document.getElementById('pin-dots');
-      const pinDots = Array.from(pinDotsWrap.querySelectorAll('.pin-dot'));
-      const btnFaceIdUnlock = document.getElementById('btn-faceid-unlock');
-      const btnLockCancel = document.getElementById('btn-lock-cancel');
-      const btnKeyDel = document.getElementById('btn-key-del');
-      const settingsStatusEl = document.getElementById('lock-settings-status');
-      const btnSetPin = document.getElementById('btn-lock-set-pin');
-      const btnRegFaceId = document.getElementById('btn-lock-reg-faceid');
-      const btnLockTest = document.getElementById('btn-lock-test');
-      const btnLockDisable = document.getElementById('btn-lock-disable');
+      const lockScreenEl = document.getElementById('lock-screen'), lockTitleEl = document.getElementById('lock-title'), lockQuoteEl = document.getElementById('lock-quote'), lockSubEl = document.getElementById('lock-sub'), lockErrorEl = document.getElementById('lock-error');
+      const pinDotsWrap = document.getElementById('pin-dots'), pinDots = Array.from(pinDotsWrap.querySelectorAll('.pin-dot'));
+      const btnFaceIdUnlock = document.getElementById('btn-faceid-unlock'), btnLockCancel = document.getElementById('btn-lock-cancel'), btnKeyDel = document.getElementById('btn-key-del');
+      const settingsStatusEl = document.getElementById('lock-settings-status'), btnSetPin = document.getElementById('btn-lock-set-pin'), btnRegFaceId = document.getElementById('btn-lock-reg-faceid'), btnLockTest = document.getElementById('btn-lock-test'), btnLockDisable = document.getElementById('btn-lock-disable');
 
       let lockState = loadLockState(), lockMode = 'unlock', pinBuf = '', firstSetupPin = '', isCheckingPin = false, isAuthenticating = false;
-
-      function loadLockState() {
-        try {
-          const p = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}');
-          return { enabled: !!p.enabled, pinHash: p.pinHash || null, credId: p.credId || null };
-        } catch (e) { return { enabled: false, pinHash: null, credId: null }; }
-      }
+      function loadLockState() { try { const p = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}'); return { enabled: !!p.enabled, pinHash: p.pinHash || null, credId: p.credId || null }; } catch (e) { return { enabled: false, pinHash: null, credId: null }; } }
       function saveLockState() { try { localStorage.setItem(LOCK_KEY, JSON.stringify(lockState)); } catch (e) {} }
-      function b64urlFromBuf(buf) {
-        let bin = ''; new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-      function b64urlToBuf(str) {
-        const raw = atob((str + '='.repeat((4 - (str.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
-        return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
-      }
-      async function hashPin(pin) {
-        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('conditioning_pin_v1:' + pin));
-        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
+      function b64urlFromBuf(buf) { let bin = ''; new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+      function b64urlToBuf(str) { const raw = atob((str + '='.repeat((4 - (str.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); }
+      async function hashPin(pin) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('conditioning_pin_v1:' + pin)); return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join(''); }
       function updateDots() { pinDots.forEach((d, i) => d.classList.toggle('filled', i < pinBuf.length)); }
-      function triggerShake(msg) {
-        lockErrorEl.textContent = msg; pinDotsWrap.classList.remove('shake'); void pinDotsWrap.offsetWidth; pinDotsWrap.classList.add('shake');
-        setTimeout(() => { pinBuf = ''; updateDots(); isCheckingPin = false; }, 360);
-      }
+      function triggerShake(msg) { lockErrorEl.textContent = msg; pinDotsWrap.classList.remove('shake'); void pinDotsWrap.offsetWidth; pinDotsWrap.classList.add('shake'); setTimeout(() => { pinBuf = ''; updateDots(); isCheckingPin = false; }, 360); }
       function renderLockSettings() {
-        if (!lockState.enabled || !lockState.pinHash) {
-          settingsStatusEl.textContent = '状態：OFF（未設定）'; btnSetPin.textContent = '4桁PINを設定'; btnRegFaceId.textContent = 'Face IDを登録';
-        } else if (lockState.credId) {
-          settingsStatusEl.textContent = '状態：ON（Face ID ＋ 4桁PIN / 毎回すぐロック）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを再登録';
-        } else {
-          settingsStatusEl.textContent = '状態：ON（4桁PINのみ / Face ID未登録）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを登録';
-        }
+        if (!lockState.enabled || !lockState.pinHash) { settingsStatusEl.textContent = '状態：OFF（未設定）'; btnSetPin.textContent = '4桁PINを設定'; btnRegFaceId.textContent = 'Face IDを登録'; }
+        else if (lockState.credId) { settingsStatusEl.textContent = '状態：ON（Face ID ＋ 4桁PIN / 毎回すぐロック）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを再登録'; }
+        else { settingsStatusEl.textContent = '状態：ON（4桁PINのみ / Face ID未登録）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを登録'; }
       }
       function renderLockScreen() {
         updateDots();
@@ -2004,110 +1820,50 @@
           lockTitleEl.textContent = 'コンディショニング';
           lockQuoteEl.style.display = lockQuoteEl.dataset.hasQuote === '1' ? 'block' : 'none';
           lockSubEl.textContent = lockState.credId ? '画面タップで Face ID、または 4桁PINで解除' : '4桁PINを入力して解除';
-          btnFaceIdUnlock.style.display = lockState.credId ? 'inline-flex' : 'none';
-          btnLockCancel.classList.add('key-empty');
+          btnFaceIdUnlock.style.display = lockState.credId ? 'inline-flex' : 'none'; btnLockCancel.classList.add('key-empty');
         } else if (lockMode === 'setup1') {
-          lockTitleEl.textContent = '4桁PINを設定';
-          lockQuoteEl.style.display = 'none';
-          lockSubEl.textContent = '新しい4桁の数字を入力してください';
-          btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
+          lockTitleEl.textContent = '4桁PINを設定'; lockQuoteEl.style.display = 'none'; lockSubEl.textContent = '新しい4桁の数字を入力してください'; btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
         } else {
-          lockTitleEl.textContent = '4桁PINを確認';
-          lockQuoteEl.style.display = 'none';
-          lockSubEl.textContent = '確認のためもう一度入力してください';
-          btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
+          lockTitleEl.textContent = '4桁PINを確認'; lockQuoteEl.style.display = 'none'; lockSubEl.textContent = '確認のためもう一度入力してください'; btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
         }
       }
-      function lockNow() {
-        if (!lockState.enabled || !lockState.pinHash || isAuthenticating) return;
-        lockMode = 'unlock'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false;
-        lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.add('is-locked'); renderLockScreen();
-      }
-      function unlockNow() {
-        pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false;
-        lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.remove('is-locked'); updateDots();
-      }
+      function lockNow() { if (!lockState.enabled || !lockState.pinHash || isAuthenticating) return; lockMode = 'unlock'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.add('is-locked'); renderLockScreen(); }
+      function unlockNow() { pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.remove('is-locked'); updateDots(); }
       async function handlePinComplete() {
         isCheckingPin = true;
-        if (lockMode === 'unlock') {
-          try { if (await hashPin(pinBuf) === lockState.pinHash) unlockNow(); else triggerShake('PINが違います'); }
-          catch (e) { triggerShake('認証エラー'); }
-          return;
-        }
+        if (lockMode === 'unlock') { try { if (await hashPin(pinBuf) === lockState.pinHash) unlockNow(); else triggerShake('PINが違います'); } catch (e) { triggerShake('認証エラー'); } return; }
         if (lockMode === 'setup1') { firstSetupPin = pinBuf; pinBuf = ''; lockMode = 'setup2'; isCheckingPin = false; renderLockScreen(); return; }
         if (pinBuf !== firstSetupPin) { firstSetupPin = ''; lockMode = 'setup1'; triggerShake('一致しませんでした'); setTimeout(renderLockScreen, 380); return; }
-        lockState.pinHash = await hashPin(pinBuf); lockState.enabled = true; saveLockState(); unlockNow(); renderLockSettings();
-        alert('4桁PINを設定しました。続けて「Face IDを登録」を押すとFace IDも使えます。');
+        lockState.pinHash = await hashPin(pinBuf); lockState.enabled = true; saveLockState(); unlockNow(); renderLockSettings(); alert('4桁PINを設定しました。');
       }
-
-      document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (isCheckingPin || pinBuf.length >= 4) return;
-          lockErrorEl.textContent = ''; pinBuf += btn.dataset.key; updateDots();
-          if (pinBuf.length === 4) handlePinComplete();
-        });
-      });
+      document.querySelectorAll('.key-btn[data-key]').forEach(btn => btn.addEventListener('click', () => { if (isCheckingPin || pinBuf.length >= 4) return; lockErrorEl.textContent = ''; pinBuf += btn.dataset.key; updateDots(); if (pinBuf.length === 4) handlePinComplete(); }));
       btnKeyDel.addEventListener('click', () => { if (!isCheckingPin && pinBuf.length > 0) { pinBuf = pinBuf.slice(0, -1); updateDots(); } });
       btnLockCancel.addEventListener('click', () => { if (lockMode !== 'unlock') unlockNow(); });
 
       async function unlockWithFaceId(silent = false) {
         if (!lockState.credId || isAuthenticating) return;
         if (!window.PublicKeyCredential || !navigator.credentials) { if (!silent) lockErrorEl.textContent = 'Face ID非対応です'; return; }
-        if (!silent) lockErrorEl.textContent = '';
-        isAuthenticating = true;
+        if (!silent) lockErrorEl.textContent = ''; isAuthenticating = true;
         try {
-          const assertion = await navigator.credentials.get({
-            publicKey: {
-              challenge: crypto.getRandomValues(new Uint8Array(32)),
-              rpId: window.location.hostname,
-              allowCredentials: [{ id: b64urlToBuf(lockState.credId), type: 'public-key', transports: ['internal'] }],
-              userVerification: 'required', timeout: 60000
-            }
-          });
+          const assertion = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: window.location.hostname, allowCredentials: [{ id: b64urlToBuf(lockState.credId), type: 'public-key', transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
           if (assertion) unlockNow();
-        } catch (e) {
-          if (!silent) lockErrorEl.textContent = 'Face IDを完了できませんでした。もう一度押すか4桁PINを入力してください';
-        } finally { setTimeout(() => { isAuthenticating = false; }, 500); }
-      }
-
-      btnFaceIdUnlock.addEventListener('click', () => unlockWithFaceId(false));
-      lockScreenEl.addEventListener('click', (e) => {
-        if (lockMode !== 'unlock' || !lockState.credId) return;
-        if (e.target.closest('.keypad') || e.target.closest('#btn-faceid-unlock')) return;
-        unlockWithFaceId(false);
-      });
-      btnSetPin.addEventListener('click', () => {
-        lockMode = 'setup1'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false;
-        lockScreenEl.classList.add('is-setup'); renderLockScreen();
-      });
-      btnRegFaceId.addEventListener('click', async () => {
-        if (!lockState.enabled || !lockState.pinHash) return alert('先に4桁PINを設定してください');
-        isAuthenticating = true;
-        try {
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge: crypto.getRandomValues(new Uint8Array(32)),
-              rp: { name: 'コンディショニング', id: window.location.hostname },
-              user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'conditioning-user', displayName: 'コンディショニング' },
-              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
-              timeout: 60000
-            }
-          });
-          if (cred && cred.rawId) { lockState.credId = b64urlFromBuf(cred.rawId); saveLockState(); renderLockSettings(); alert('Face IDを登録しました！'); }
-        } catch (e) { alert('Face ID登録に失敗しました（' + e.message + '）'); }
+        } catch (e) { if (!silent) lockErrorEl.textContent = 'Face IDを完了できませんでした。もう一度押すか4桁PINを入力してください'; }
         finally { setTimeout(() => { isAuthenticating = false; }, 500); }
+      }
+      btnFaceIdUnlock.addEventListener('click', () => unlockWithFaceId(false));
+      lockScreenEl.addEventListener('click', (e) => { if (lockMode !== 'unlock' || !lockState.credId) return; if (e.target.closest('.keypad') || e.target.closest('#btn-faceid-unlock')) return; unlockWithFaceId(false); });
+      btnSetPin.addEventListener('click', () => { lockMode = 'setup1'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.add('is-setup'); renderLockScreen(); });
+      btnRegFaceId.addEventListener('click', async () => {
+        if (!lockState.enabled || !lockState.pinHash) return alert('先に4桁PINを設定してください'); isAuthenticating = true;
+        try {
+          const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'コンディショニング', id: window.location.hostname }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'conditioning-user', displayName: 'コンディショニング' }, pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000 } });
+          if (cred && cred.rawId) { lockState.credId = b64urlFromBuf(cred.rawId); saveLockState(); renderLockSettings(); alert('Face IDを登録しました！'); }
+        } catch (e) { alert('Face ID登録に失敗しました（' + e.message + '）'); } finally { setTimeout(() => { isAuthenticating = false; }, 500); }
       });
       btnLockTest.addEventListener('click', () => { if (!lockState.enabled) return alert('先に4桁PINを設定してください'); lockNow(); });
-      btnLockDisable.addEventListener('click', () => {
-        if (!lockState.enabled || !confirm('アプリロックをOFFにしますか？')) return;
-        lockState = { enabled: false, pinHash: null, credId: null }; saveLockState(); unlockNow(); renderLockSettings();
-      });
+      btnLockDisable.addEventListener('click', () => { if (!lockState.enabled || !confirm('アプリロックをOFFにしますか？')) return; lockState = { enabled: false, pinHash: null, credId: null }; saveLockState(); unlockNow(); renderLockSettings(); });
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) lockNow();
-        else if (document.documentElement.classList.contains('is-locked') && lockState.credId) setTimeout(() => unlockWithFaceId(true), 150);
-      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) lockNow(); else if (document.documentElement.classList.contains('is-locked') && lockState.credId) setTimeout(() => unlockWithFaceId(true), 150); });
       window.addEventListener('pagehide', lockNow);
       renderLockSettings();
       if (lockState.enabled && lockState.pinHash) { lockNow(); if (lockState.credId) setTimeout(() => unlockWithFaceId(true), 150); }
@@ -2120,76 +1876,11 @@
       const WORKER_URL = 'https://conditioning-push.7k2dkhthbz.workers.dev';
       const VAPID_PUBLIC_KEY = 'BCcAEFGBeZRCcf6oFsScC8EI1ItygZ7wCk8dLbrlRWUwolz5Zixezv8Sl7857d5rbAnBgWINUW6ILPkAbm-J7Zk';
       const SECRET_KEY = 'conditioning_push_secret';
-      const statusEl = document.getElementById('push-status');
-      const secretEl = document.getElementById('push-secret');
-
+      const statusEl = document.getElementById('push-status'), secretEl = document.getElementById('push-secret');
       secretEl.value = localStorage.getItem(SECRET_KEY) || '';
       secretEl.addEventListener('input', () => localStorage.setItem(SECRET_KEY, secretEl.value.trim()));
-
-      function urlBase64ToUint8Array(s) {
-        const raw = atob((s + '='.repeat((4 - (s.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
-        return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
-      }
+      function urlBase64ToUint8Array(s) { const raw = atob((s + '='.repeat((4 - (s.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); }
       async function getReg() { return navigator.serviceWorker.register('./sw.js', { scope: './' }); }
       async function refreshStatus() {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) { statusEl.textContent = '状態：ホーム画面から起動すると設定できます'; return; }
-        try {
-          const sub = await (await getReg()).pushManager.getSubscription();
-          statusEl.textContent = sub ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）' : '状態：OFF';
-        } catch (e) { statusEl.textContent = '状態：初期化エラー（' + e.message + '）'; }
-      }
-
-      document.getElementById('btn-push-on').addEventListener('click', async () => {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return alert('ホーム画面のアイコンから開いて設定してください');
-        const secret = secretEl.value.trim();
-        if (!secret) return alert('先に合言葉を入力してください');
-        try {
-          if (await Notification.requestPermission() !== 'granted') return alert('通知が許可されませんでした');
-          const reg = await getReg(); await navigator.serviceWorker.ready;
-          let sub = await reg.pushManager.getSubscription();
-          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
-          const res = await fetch(`${WORKER_URL}/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret }, body: JSON.stringify(sub) });
-          if (!res.ok) return alert('登録失敗（' + res.status + '）');
-          await refreshStatus(); alert('通知をONにしました！');
-        } catch (e) { alert('エラー：' + e.message); }
-      });
-
-      document.getElementById('btn-push-test').addEventListener('click', async () => {
-        const secret = secretEl.value.trim(); if (!secret) return alert('合言葉を入力してください');
-        try {
-          const res = await fetch(`${WORKER_URL}/test`, { method: 'POST', headers: { 'X-App-Secret': secret } });
-          if (!res.ok) alert('送信失敗（' + res.status + '）\n' + await res.text().catch(() => ''));
-          else alert('テスト通知を送信しました');
-        } catch (e) { alert('通信エラー：' + e.message); }
-      });
-
-      document.getElementById('btn-push-off').addEventListener('click', async () => {
-        const secret = secretEl.value.trim();
-        try {
-          const sub = await (await getReg()).pushManager.getSubscription();
-          if (sub) await sub.unsubscribe();
-          if (secret) await fetch(`${WORKER_URL}/unsubscribe`, { method: 'POST', headers: { 'X-App-Secret': secret } }).catch(() => {});
-          await refreshStatus(); alert('通知をOFFにしました');
-        } catch (e) { alert('エラー：' + e.message); }
-      });
-
-      async function syncMaintDates() {
-        const secret = secretEl.value.trim(); if (!secret) return;
-        try {
-          const saved = JSON.parse(localStorage.getItem('conditioning_pwa_v3') || '{}');
-          if (!saved.maintBrowDate && !saved.maintCutDate) return;
-          await fetch(`${WORKER_URL}/maintenance`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
-            body: JSON.stringify({ brow: saved.maintBrowDate || null, cut: saved.maintCutDate || null })
-          });
-        } catch (_) {}
-      }
-      ['btn-maint-brow', 'btn-maint-cut'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.addEventListener('click', () => setTimeout(syncMaintDates, 100));
-      });
-      syncMaintDates();
-      refreshStatus();
-    })();
-  </script>
-</body>
-</html>
+        try { const sub = await (await getReg()).pushManager.getSubscription(); statusEl.textContent = sub ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）' : '状態
