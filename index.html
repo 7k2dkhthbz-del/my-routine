@@ -596,7 +596,7 @@
     </div>
   </div>
 
-  <!-- Mirror & AI Photo Check Overlay -->
+  <!-- Mirror & AI Photo Check Fullscreen Overlay -->
   <div id="mirror-overlay" class="mirror-overlay">
     <div class="mirror-stage">
       <video id="mirror-video" class="mirror-video is-front" playsinline autoplay muted></video>
@@ -1883,4 +1883,43 @@
       async function getReg() { return navigator.serviceWorker.register('./sw.js', { scope: './' }); }
       async function refreshStatus() {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) { statusEl.textContent = '状態：ホーム画面から起動すると設定できます'; return; }
-        try { const sub = await (await getReg()).pushManager.getSubscription(); statusEl.textContent = sub ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）' : '状態
+        try { const sub = await (await getReg()).pushManager.getSubscription(); statusEl.textContent = sub ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）' : '状態：OFF'; }
+        catch (e) { statusEl.textContent = '状態：初期化エラー（' + e.message + '）'; }
+      }
+      document.getElementById('btn-push-on').addEventListener('click', async () => {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return alert('ホーム画面のアイコンから開いて設定してください');
+        const secret = secretEl.value.trim(); if (!secret) return alert('先に合言葉を入力してください');
+        try {
+          if (await Notification.requestPermission() !== 'granted') return alert('通知が許可されませんでした');
+          const reg = await getReg(); await navigator.serviceWorker.ready;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+          const res = await fetch(`${WORKER_URL}/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret }, body: JSON.stringify(sub) });
+          if (!res.ok) return alert('登録失敗（' + res.status + '）');
+          await refreshStatus(); alert('通知をONにしました！');
+        } catch (e) { alert('エラー：' + e.message); }
+      });
+      document.getElementById('btn-push-test').addEventListener('click', async () => {
+        const secret = secretEl.value.trim(); if (!secret) return alert('合言葉を入力してください');
+        try { const res = await fetch(`${WORKER_URL}/test`, { method: 'POST', headers: { 'X-App-Secret': secret } }); if (!res.ok) alert('送信失敗（' + res.status + '）\n' + await res.text().catch(() => '')); else alert('テスト通知を送信しました'); }
+        catch (e) { alert('通信エラー：' + e.message); }
+      });
+      document.getElementById('btn-push-off').addEventListener('click', async () => {
+        const secret = secretEl.value.trim();
+        try { const sub = await (await getReg()).pushManager.getSubscription(); if (sub) await sub.unsubscribe(); if (secret) await fetch(`${WORKER_URL}/unsubscribe`, { method: 'POST', headers: { 'X-App-Secret': secret } }).catch(() => {}); await refreshStatus(); alert('通知をOFFにしました'); }
+        catch (e) { alert('エラー：' + e.message); }
+      });
+      async function syncMaintDates() {
+        const secret = secretEl.value.trim(); if (!secret) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem('conditioning_pwa_v3') || '{}');
+          if (!saved.maintBrowDate && !saved.maintCutDate) return;
+          await fetch(`${WORKER_URL}/maintenance`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret }, body: JSON.stringify({ brow: saved.maintBrowDate || null, cut: saved.maintCutDate || null }) });
+        } catch (_) {}
+      }
+      ['btn-maint-brow', 'btn-maint-cut'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => setTimeout(syncMaintDates, 100)); });
+      syncMaintDates(); refreshStatus();
+    })();
+  </script>
+</body>
+</html>
