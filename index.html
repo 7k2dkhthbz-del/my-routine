@@ -1041,6 +1041,11 @@
         { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝目標', desc: '22:00画面切替・リラックス', block: 'night' }
       ];
 
+      const DEFAULT_VIDEOS = [
+        { id: 'vid_default_1', title: 'ドライヤーだけでナチュラル分け目（41秒）', ytId: 'kehTav4hQO8' },
+        { id: 'vid_default_2', title: 'ワックスのみナチュラルセット（59秒）', ytId: '7osSlADspJk' }
+      ];
+
       const DEFAULT_MINDSET = {
         quotes: [
           '小さな習慣の積み重ねが、決定的な差をつくる。',
@@ -1125,7 +1130,7 @@
         return {
           theme: 'dark', maintBrowDate: null, maintCutDate: null,
           supplies: clone(DEFAULT_SUPPLIES), mindset: clone(DEFAULT_MINDSET),
-          videos: [], customBlocks: null, days: {}
+          videos: clone(DEFAULT_VIDEOS), videosEdited: false, customBlocks: null, days: {}
         };
       }
       function loadState() {
@@ -1133,10 +1138,13 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
+          const hasVideos = Array.isArray(parsed.videos) && parsed.videos.length > 0;
+          const videos = hasVideos ? parsed.videos : (parsed.videosEdited ? [] : clone(DEFAULT_VIDEOS));
           return {
             ...defaultState(), ...parsed,
             supplies: Array.isArray(parsed.supplies) ? parsed.supplies : clone(DEFAULT_SUPPLIES),
-            videos: Array.isArray(parsed.videos) ? parsed.videos : [],
+            videos,
+            videosEdited: !!parsed.videosEdited,
             mindset: parsed.mindset ? {
               quotes: Array.isArray(parsed.mindset.quotes) ? parsed.mindset.quotes : clone(DEFAULT_MINDSET.quotes),
               rules: Array.isArray(parsed.mindset.rules) ? parsed.mindset.rules : clone(DEFAULT_MINDSET.rules),
@@ -1321,7 +1329,7 @@
           `;
           wrap.querySelector('span').textContent = v.title || '髪セット参考動画';
           wrap.querySelector('button').addEventListener('click', () => {
-            state.videos.splice(idx, 1); saveState(); renderVideos();
+            state.videos.splice(idx, 1); state.videosEdited = true; saveState(); renderVideos();
           });
           list.appendChild(wrap);
         });
@@ -1332,6 +1340,7 @@
         const ytId = extractYoutubeId(urlEl.value.trim());
         if (!ytId) return showToast('有効なYouTubeのURLを入力してください');
         state.videos.push({ id: 'vid_' + Date.now(), title: titleEl.value.trim() || '髪セット参考動画', ytId });
+        state.videosEdited = true;
         titleEl.value = ''; urlEl.value = '';
         saveState(); renderVideos(); showToast('動画を追加しました');
       });
