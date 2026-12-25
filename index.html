@@ -849,21 +849,31 @@
 
       <div class="section-label"><span>隔週・定期メンテトラッカー</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
-        <div class="maint-status">
-          <div>
-            <div style="font-size:13px;font-weight:700;">平行眉メンテ（Groom! マユハサミ）</div>
-            <div id="maint-brow-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
-            <div id="maint-brow-next" class="maint-badge">次回目安（14日後）：未設定</div>
+        <div class="maint-status" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">平行眉メンテ（Groom! マユハサミ）</div>
+              <div id="maint-brow-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
+              <div id="maint-brow-next" class="maint-badge">次回目安（14日後）：未設定</div>
+            </div>
+            <button type="button" id="btn-maint-brow" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
           </div>
-          <button type="button" id="btn-maint-brow" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
+          <div style="margin-top:8px;">
+            <input type="date" id="maint-brow-date" class="input-line" style="padding:7px 8px;font-size:12px;" aria-label="平行眉メンテの実施日">
+          </div>
         </div>
-        <div class="maint-status">
-          <div>
-            <div style="font-size:13px;font-weight:700;">カット・ツーブロック調整</div>
-            <div id="maint-cut-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
-            <div id="maint-cut-next" class="maint-badge">次回目安（30日後）：未設定</div>
+        <div class="maint-status" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">カット・ツーブロック調整</div>
+              <div id="maint-cut-last" style="font-size:11px;color:var(--muted);margin-top:2px;">最終実施：未記録</div>
+              <div id="maint-cut-next" class="maint-badge">次回目安（30日後）：未設定</div>
+            </div>
+            <button type="button" id="btn-maint-cut" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
           </div>
-          <button type="button" id="btn-maint-cut" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
+          <div style="margin-top:8px;">
+            <input type="date" id="maint-cut-date" class="input-line" style="padding:7px 8px;font-size:12px;" aria-label="カット・ツーブロック調整の実施日">
+          </div>
         </div>
       </section>
 
@@ -1618,9 +1628,36 @@
         nextEl.textContent = diffDays <= 0 ? `次回目安：${nextStr}（実施タイミング）` : `次回目安：${nextStr}（あと${diffDays}日）`;
         nextEl.className = `maint-badge ${diffDays <= 0 ? 'is-due' : ''}`;
       }
-      function renderMaint() { renderMaintItem(state.maintBrowDate, 14, 'maint-brow-last', 'maint-brow-next'); renderMaintItem(state.maintCutDate, 30, 'maint-cut-last', 'maint-cut-next'); }
-      document.getElementById('btn-maint-brow').addEventListener('click', () => { state.maintBrowDate = getTodayKey(); saveState(); renderMaint(); showToast('平行眉メンテを記録しました'); });
-      document.getElementById('btn-maint-cut').addEventListener('click', () => { state.maintCutDate = getTodayKey(); saveState(); renderMaint(); showToast('カット・調整を記録しました'); });
+      function syncMaintDatesToWorker() {
+        const secret = (localStorage.getItem('conditioning_push_secret') || '').trim();
+        if (!secret) return;
+        fetch('https://conditioning-push.7k2dkhthbz.workers.dev/maintenance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
+          body: JSON.stringify({ brow: state.maintBrowDate || null, cut: state.maintCutDate || null })
+        }).catch(() => {});
+      }
+      function renderMaint() {
+        renderMaintItem(state.maintBrowDate, 14, 'maint-brow-last', 'maint-brow-next');
+        renderMaintItem(state.maintCutDate, 30, 'maint-cut-last', 'maint-cut-next');
+        const browInput = document.getElementById('maint-brow-date');
+        const cutInput = document.getElementById('maint-cut-date');
+        if (browInput) browInput.value = state.maintBrowDate || '';
+        if (cutInput) cutInput.value = state.maintCutDate || '';
+      }
+      function setMaintDate(kind, dateStr, toastMsg) {
+        const normalized = dateStr || null;
+        if (kind === 'brow') state.maintBrowDate = normalized;
+        else state.maintCutDate = normalized;
+        saveState();
+        renderMaint();
+        syncMaintDatesToWorker();
+        showToast(toastMsg);
+      }
+      document.getElementById('btn-maint-brow').addEventListener('click', () => setMaintDate('brow', getTodayKey(), '平行眉メンテを記録しました'));
+      document.getElementById('btn-maint-cut').addEventListener('click', () => setMaintDate('cut', getTodayKey(), 'カット・調整を記録しました'));
+      document.getElementById('maint-brow-date').addEventListener('change', (e) => setMaintDate('brow', e.target.value, '平行眉メンテの日付を更新しました'));
+      document.getElementById('maint-cut-date').addEventListener('change', (e) => setMaintDate('cut', e.target.value, 'カット・調整の日付を更新しました'));
 
       function renderSupplies() {
         const list = document.getElementById('supply-list'); list.innerHTML = '';
@@ -1633,10 +1670,41 @@
             subText = `開封日：${y}/${m}/${d}（${sup.cycleDays}日目安）`;
             if (rem <= 0) { badgeText = '買い替え時期'; isDue = true; } else if (rem <= 5) { badgeText = `残り${rem}日（そろそろ補充）`; isDue = true; } else { badgeText = `残りあと${rem}日`; }
           }
-          const row = document.createElement('div'); row.className = 'maint-status';
-          row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${sup.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">${subText}</div><div class="maint-badge ${isDue ? 'is-due' : ''}">${badgeText}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);">今日開封</button><button type="button" class="mini-btn" data-sup-del style="color:var(--danger);">削除</button></div>`;
-          row.querySelector('[data-sup-open]').addEventListener('click', () => { state.supplies[idx].openedDate = getTodayKey(); saveState(); renderSupplies(); showToast(`${sup.name}の開封日を記録`); });
-          row.querySelector('[data-sup-del]').addEventListener('click', () => { state.supplies.splice(idx, 1); saveState(); renderSupplies(); });
+          const row = document.createElement('div');
+          row.className = 'maint-status';
+          row.style.flexDirection = 'column';
+          row.style.alignItems = 'stretch';
+          row.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;">${sup.name}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${subText}</div>
+                <div class="maint-badge ${isDue ? 'is-due' : ''}">${badgeText}</div>
+              </div>
+              <button type="button" class="mini-btn" data-sup-del style="color:var(--danger);flex-shrink:0;">削除</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px;align-items:center;">
+              <input type="date" class="input-line" data-sup-date value="${sup.openedDate || ''}" style="padding:7px 8px;font-size:12px;">
+              <button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:7px 10px;">今日開封</button>
+            </div>
+          `;
+          row.querySelector('[data-sup-date]').addEventListener('change', (e) => {
+            state.supplies[idx].openedDate = e.target.value || null;
+            saveState();
+            renderSupplies();
+            showToast(`${sup.name}の開封日を更新`);
+          });
+          row.querySelector('[data-sup-open]').addEventListener('click', () => {
+            state.supplies[idx].openedDate = getTodayKey();
+            saveState();
+            renderSupplies();
+            showToast(`${sup.name}の開封日を記録`);
+          });
+          row.querySelector('[data-sup-del]').addEventListener('click', () => {
+            state.supplies.splice(idx, 1);
+            saveState();
+            renderSupplies();
+          });
           list.appendChild(row);
         });
       }
