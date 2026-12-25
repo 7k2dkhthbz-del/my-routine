@@ -191,11 +191,42 @@
     .ai-result-box {
       max-height: 32vh; overflow-y: auto;
       padding: 11px 13px; border-radius: 12px;
-      background: rgba(17, 25, 40, 0.95); border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(17, 25, 40, 0.95); border: 1.5px solid rgba(16, 185, 129, 0.45);
       font-size: 12px; line-height: 1.6; color: #f8fafc; white-space: pre-wrap;
       display: none;
     }
     .ai-result-box.show { display: block; }
+    .ai-result-box.mode-hair { border-color: #10b981; }
+    .ai-result-box.mode-overall { border-color: #38bdf8; }
+    .ai-result-box.mode-meal { border-color: #fbbf24; }
+
+    /* AI Mode Buttons */
+    .ai-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ai-mode-btn {
+      width: 100%; font-size: 11px; font-weight: 700; padding: 11px 4px;
+      border-radius: 999px; cursor: pointer; text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .ai-mode-btn[data-ai-mode="hair"] {
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1.5px solid #10b981;
+    }
+    .ai-mode-btn[data-ai-mode="overall"] {
+      background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1.5px solid #38bdf8;
+    }
+    .ai-mode-btn[data-ai-mode="meal"] {
+      background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1.5px solid #fbbf24;
+    }
+    .ai-mode-btn[data-ai-mode="hair"].is-active {
+      background: #10b981; color: #04130e; box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(16, 185, 129, 0.6); transform: translateY(-1px);
+    }
+    .ai-mode-btn[data-ai-mode="overall"].is-active {
+      background: #38bdf8; color: #04130e; box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(56, 189, 248, 0.6); transform: translateY(-1px);
+    }
+    .ai-mode-btn[data-ai-mode="meal"].is-active {
+      background: #fbbf24; color: #04130e; box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(251, 191, 36, 0.6); transform: translateY(-1px);
+    }
+    .ai-mode-btn:disabled { opacity: 0.45; pointer-events: none; }
+    .ai-mode-btn.is-active:disabled { opacity: 0.85; }
 
     /* YouTube Video Frame */
     .video-card-item {
@@ -611,10 +642,10 @@
     </div>
     <div class="mirror-bottom-bar">
       <div id="ai-result-box" class="ai-result-box"></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-        <button type="button" id="btn-ai-hair" class="btn btn-primary" style="font-size:11px;padding:10px 4px;">📸 髪型AI</button>
-        <button type="button" id="btn-ai-overall" class="btn" style="font-size:11px;padding:10px 4px;background:rgba(56,189,248,0.18);color:#38bdf8;border-color:#38bdf8;">📸 全体AI</button>
-        <button type="button" id="btn-ai-meal" class="btn" style="font-size:11px;padding:10px 4px;background:rgba(251,191,36,0.18);color:#fbbf24;border-color:#fbbf24;">🍽️ 食事AI</button>
+      <div class="ai-btn-grid">
+        <button type="button" id="btn-ai-hair" class="ai-mode-btn" data-ai-mode="hair">📸 髪型AI</button>
+        <button type="button" id="btn-ai-overall" class="ai-mode-btn" data-ai-mode="overall">📸 全体AI</button>
+        <button type="button" id="btn-ai-meal" class="ai-mode-btn" data-ai-mode="meal">🍽️ 食事AI</button>
       </div>
     </div>
   </div>
@@ -1202,8 +1233,24 @@
       const mirrorCanvas = document.getElementById('mirror-canvas');
       const guideLine64 = document.getElementById('guide-line-64');
       const aiResultBox = document.getElementById('ai-result-box');
+      const aiModeBtns = Array.from(document.querySelectorAll('.ai-mode-btn'));
+      const AI_MODE_LABELS = {
+        hair: '📸 髪型AI',
+        overall: '📸 全体AI',
+        meal: '🍽️ 食事AI'
+      };
       let mirrorStream = null;
       let mirrorFacing = 'user'; // 'user' | 'environment'
+      let isAiBusy = false;
+
+      function setAiUiState(mode, busy) {
+        aiModeBtns.forEach(btn => {
+          btn.classList.toggle('is-active', !!mode && btn.dataset.aiMode === mode);
+          btn.disabled = !!busy;
+        });
+        aiResultBox.classList.remove('mode-hair', 'mode-overall', 'mode-meal');
+        if (mode) aiResultBox.classList.add(`mode-${mode}`);
+      }
 
       async function startMirrorStream() {
         stopMirrorStream();
@@ -1227,6 +1274,8 @@
         mirrorVideo.srcObject = null;
       }
       function openMirror() {
+        isAiBusy = false;
+        setAiUiState(null, false);
         aiResultBox.classList.remove('show');
         aiResultBox.textContent = '';
         mirrorOverlay.classList.add('open');
@@ -1250,28 +1299,33 @@
       });
 
       async function runAiPhotoCheck(mode) {
+        if (isAiBusy) return;
         const secret = (localStorage.getItem(SECRET_KEY) || '').trim();
         if (!secret) {
           return alert('先に「メモ・履歴」タブのプッシュ通知欄に合言葉（API_SECRET）を入力してください');
         }
         if (!mirrorVideo.videoWidth) return alert('カメラ映像の準備中です。少し待ってから押してください');
 
-        aiResultBox.textContent = 'AIが写真を分析中...（写真フォルダには保存されません）';
+        const label = AI_MODE_LABELS[mode] || 'AI';
+        isAiBusy = true;
+        setAiUiState(mode, true);
+        aiResultBox.textContent = `【${label}】写真を分析中...（写真フォルダには保存されません）`;
         aiResultBox.classList.add('show');
 
         // メモリ上のcanvasに縮小描画してJPEG化（端末には一切保存しない）
-        const maxSide = 768;
+        const maxSide = 512;
         const vw = mirrorVideo.videoWidth, vh = mirrorVideo.videoHeight;
         const scale = Math.min(1, maxSide / Math.max(vw, vh));
         mirrorCanvas.width = Math.round(vw * scale);
         mirrorCanvas.height = Math.round(vh * scale);
         const ctx = mirrorCanvas.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (mirrorFacing === 'user') {
           ctx.translate(mirrorCanvas.width, 0);
           ctx.scale(-1, 1);
         }
         ctx.drawImage(mirrorVideo, 0, 0, mirrorCanvas.width, mirrorCanvas.height);
-        const base64 = mirrorCanvas.toDataURL('image/jpeg', 0.78).split(',')[1];
+        const base64 = mirrorCanvas.toDataURL('image/jpeg', 0.68).split(',')[1];
 
         try {
           const res = await fetch(`${WORKER_URL}/analyze-photo`, {
@@ -1281,10 +1335,10 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {
-            aiResultBox.textContent = '分析失敗：' + (data.error || `ステータス ${res.status}`);
+            aiResultBox.textContent = `【${label}】分析失敗：${data.error || `ステータス ${res.status}`}`;
             return;
           }
-          aiResultBox.textContent = data.advice;
+          aiResultBox.textContent = `【${label}】\n${data.advice}`;
 
           // 今日のメモ欄にも自動追記（写真自体は破棄）
           const rec = getDayRecord();
@@ -1293,9 +1347,12 @@
           saveState();
           renderMemo();
           renderHistory();
-          showToast('AIアドバイスを今日のメモに保存しました');
+          showToast(`${label}の結果をメモに保存しました`);
         } catch (e) {
-          aiResultBox.textContent = '通信エラー：' + e.message;
+          aiResultBox.textContent = `【${label}】通信エラー：${e.message}`;
+        } finally {
+          isAiBusy = false;
+          setAiUiState(mode, false);
         }
       }
       document.getElementById('btn-ai-hair').addEventListener('click', () => runAiPhotoCheck('hair'));
