@@ -277,16 +277,22 @@
 
     .card, .clock-card, .life-card, .mindset-card, .routine-block, .guide-card, .tl-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 
-    /* Life Countdown Card */
+    /* Life Countdown Card (大きめ＋秒数表示) */
     .life-card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-      padding: 13px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-    .life-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .life-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-2); }
-    .life-days { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .life-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
-    .life-bar { width: 100%; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .life-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .life-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-2); }
+    .life-days {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .life-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 4px; font-weight: 600; }
+    .life-bar { width: 100%; height: 7px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; }
     .life-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
     /* Clock Card */
@@ -309,35 +315,36 @@
       font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: var(--accent-glow);
     }
 
-    /* Mindset & Goals */
+    /* Mindset & Goals (大きめで見やすく調整) */
     .mindset-card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column; gap: 12px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 14px;
     }
     .mindset-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .mindset-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
+    .mindset-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
     .quote-banner {
-      padding: 11px 13px; border-radius: var(--radius-md);
-      background: var(--now-bg); border-left: 3px solid var(--accent);
+      padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--now-bg); border-left: 3.5px solid var(--accent);
       cursor: pointer; text-align: left; width: 100%; border-top: none; border-right: none; border-bottom: none;
       color: var(--ink);
     }
-    .quote-text { font-size: 13px; font-weight: 700; line-height: 1.5; }
+    .quote-text { font-size: 15px; font-weight: 800; line-height: 1.5; }
     .quote-hint { font-size: 10px; color: var(--muted); margin-top: 4px; }
-    .mindset-sub-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 5px; }
-    .rule-list { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink-sub); line-height: 1.55; }
-    .rule-list li { margin-bottom: 2px; }
-    .goal-list { display: flex; flex-direction: column; gap: 6px; }
+    .mindset-sub-label { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 6px; }
+    .rule-list { margin: 0; padding-left: 18px; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.65; }
+    .rule-list li { margin-bottom: 4px; }
+    .goal-list { display: flex; flex-direction: column; gap: 8px; }
     .goal-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 11px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: var(--radius-sm);
       background: var(--surface-sub); border: 1px solid var(--line);
     }
-    .goal-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .goal-name { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.4; }
     .goal-pill {
-      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .section-label {
@@ -786,14 +793,14 @@
         </div>
       </section>
 
-      <!-- Life Countdown Card (80歳まで) -->
+      <!-- Life Countdown Card (80歳まで・大きめ＋秒数) -->
       <section class="life-card">
         <div class="life-head">
           <span class="life-kicker">LIFE COUNTDOWN（80歳まで）</span>
-          <span id="life-pct" style="font-size:11px;font-weight:800;color:var(--accent-2);font-variant-numeric:tabular-nums;">--%</span>
+          <span id="life-pct" style="font-size:12px;font-weight:800;color:var(--accent-2);font-variant-numeric:tabular-nums;">--%</span>
         </div>
-        <div id="life-days" class="life-days">あと ---- 日</div>
-        <div id="life-sub" class="life-sub">約 --年--ヶ月 ／ 残り --:--:--</div>
+        <div id="life-days" class="life-days">残り ----日 --時間 --分 --秒</div>
+        <div id="life-sub" class="life-sub">約 --年--ヶ月</div>
         <div class="life-bar"><div id="life-bar-fill" class="life-bar-fill"></div></div>
       </section>
 
@@ -1531,9 +1538,9 @@
         const days = Math.floor(left / 86400000);
         const years = Math.floor(days / 365.2425);
         const months = Math.floor((days - years * 365.2425) / 30.4375);
-        const hh = String(Math.floor((left % 86400000) / 3600000)).padStart(2, '0');
-        const mm = String(Math.floor((left % 3600000) / 60000)).padStart(2, '0');
-        const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+        const hh = Math.floor((left % 86400000) / 3600000);
+        const mm = Math.floor((left % 3600000) / 60000);
+        const ss = Math.floor((left % 60000) / 1000);
 
         const dEl = document.getElementById('life-days');
         const sEl = document.getElementById('life-sub');
@@ -1541,8 +1548,8 @@
         const bEl = document.getElementById('life-bar-fill');
         if (!dEl) return;
 
-        dEl.textContent = `あと ${days.toLocaleString()} 日`;
-        sEl.textContent = `約 ${years}年${months}ヶ月 ／ 端数 ${hh}:${mm}:${ss}`;
+        dEl.textContent = `残り ${days.toLocaleString()}日 ${hh}時間 ${mm}分 ${ss}秒`;
+        sEl.textContent = `約 ${years}年${months}ヶ月`;
         pEl.textContent = `消化 ${passedPct.toFixed(1)}%`;
         bEl.style.width = `${passedPct.toFixed(2)}%`;
       }
