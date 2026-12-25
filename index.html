@@ -143,7 +143,7 @@
     .key-btn.key-sub { font-size: 13px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
     .key-btn.key-empty { visibility: hidden; pointer-events: none; }
 
-    /* Mirror & AI Check Fullscreen Overlay */
+    /* Mirror Fullscreen Overlay (6:4 Guide Only) */
     .mirror-overlay {
       position: fixed; inset: 0; z-index: 150;
       background: #000; color: #fff;
@@ -186,62 +186,11 @@
     .mirror-bottom-bar {
       padding: 12px 16px calc(18px + var(--safe-bottom));
       background: rgba(7, 11, 20, 0.94); border-top: 1px solid rgba(255,255,255,0.12);
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .ai-result-box {
-      max-height: 30vh; overflow-y: auto;
-      padding: 11px 13px; border-radius: 12px;
-      background: rgba(17, 25, 40, 0.95); border: 1.5px solid rgba(16, 185, 129, 0.45);
-      font-size: 12px; line-height: 1.6; color: #f8fafc; white-space: pre-wrap;
-      display: none;
+    .mirror-hint {
+      font-size: 12px; color: #cbd5e1; line-height: 1.45;
     }
-    .ai-result-box.show { display: block; }
-    .ai-result-box.mode-hair { border-color: #10b981; }
-    .ai-result-box.mode-overall { border-color: #38bdf8; }
-    .ai-result-box.mode-meal { border-color: #fbbf24; }
-
-    /* AI Mode Selector & Shutter Button */
-    .ai-mode-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
-    .ai-mode-tab {
-      width: 100%; font-size: 12px; font-weight: 700; padding: 9px 4px;
-      border-radius: 999px; cursor: pointer; text-align: center;
-      transition: all 0.15s ease;
-    }
-    .ai-mode-tab[data-ai-mode="hair"] {
-      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1.5px solid rgba(16, 185, 129, 0.55);
-    }
-    .ai-mode-tab[data-ai-mode="overall"] {
-      background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1.5px solid rgba(56, 189, 248, 0.55);
-    }
-    .ai-mode-tab[data-ai-mode="meal"] {
-      background: rgba(251, 191, 36, 0.14); color: #fbbf24; border: 1.5px solid rgba(251, 191, 36, 0.55);
-    }
-    .ai-mode-tab[data-ai-mode="hair"].is-selected {
-      background: #10b981; color: #04130e; border-color: #10b981;
-      box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(16, 185, 129, 0.55);
-    }
-    .ai-mode-tab[data-ai-mode="overall"].is-selected {
-      background: #38bdf8; color: #04130e; border-color: #38bdf8;
-      box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(56, 189, 248, 0.55);
-    }
-    .ai-mode-tab[data-ai-mode="meal"].is-selected {
-      background: #fbbf24; color: #04130e; border-color: #fbbf24;
-      box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(251, 191, 36, 0.55);
-    }
-    .ai-mode-tab:disabled { opacity: 0.45; pointer-events: none; }
-
-    .ai-shutter-btn {
-      width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
-      font-size: 14px; font-weight: 800; cursor: pointer; text-align: center;
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
-    }
-    .ai-shutter-btn.mode-hair { background: #10b981; color: #04130e; box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
-    .ai-shutter-btn.mode-overall { background: #38bdf8; color: #04130e; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
-    .ai-shutter-btn.mode-meal { background: #fbbf24; color: #04130e; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
-    .ai-shutter-btn:active { transform: scale(0.98); }
-    .ai-shutter-btn:disabled { opacity: 0.55; pointer-events: none; }
 
     /* YouTube Video Frame */
     .video-card-item {
@@ -642,7 +591,7 @@
     </div>
   </div>
 
-  <!-- Mirror & AI Photo Check Fullscreen Overlay -->
+  <!-- Mirror Fullscreen Overlay (6:4 Guide Only) -->
   <div id="mirror-overlay" class="mirror-overlay">
     <div class="mirror-stage">
       <video id="mirror-video" class="mirror-video is-front" playsinline autoplay muted></video>
@@ -656,16 +605,10 @@
       </div>
     </div>
     <div class="mirror-bottom-bar">
-      <div id="ai-result-box" class="ai-result-box"></div>
-      <div class="ai-mode-tabs">
-        <button type="button" class="ai-mode-tab is-selected" data-ai-mode="hair">髪型</button>
-        <button type="button" class="ai-mode-tab" data-ai-mode="overall">全体</button>
-        <button type="button" class="ai-mode-tab" data-ai-mode="meal">食事</button>
-      </div>
-      <button type="button" id="btn-ai-shutter" class="ai-shutter-btn mode-hair">📸 髪型をAI分析する</button>
+      <div class="mirror-hint">6:4ガイド線で分け目・サイドの膨らみを確認（録画・保存なし）</div>
+      <button type="button" id="btn-mirror-done" class="mirror-chip active" style="flex-shrink:0;">完了</button>
     </div>
   </div>
-  <canvas id="mirror-canvas" style="display:none;"></canvas>
 
   <div id="toast" class="toast">保存しました</div>
 
@@ -741,7 +684,7 @@
         <div id="streak-pill" class="streak-pill" title="100%またはミニマム達成の連続日数">
           <span>連続</span><span id="streak-count">0</span><span>日</span>
         </div>
-        <button type="button" id="btn-open-mirror" class="icon-btn" aria-label="鏡・AIチェック" title="鏡・AIチェック">🪞</button>
+        <button type="button" id="btn-open-mirror" class="icon-btn" aria-label="鏡（6:4ガイド）" title="鏡（6:4ガイド）">🪞</button>
         <button type="button" id="btn-theme" class="icon-btn" aria-label="テーマ切替">
           <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -836,7 +779,7 @@
             <button type="button" id="btn-video-add" class="btn btn-primary" style="width:auto;padding:8px 12px;font-size:12px;">追加</button>
           </div>
         </div>
-        <button type="button" id="btn-guide-mirror" class="btn" style="font-size:12px;">🪞 鏡を開いてセットを確認</button>
+        <button type="button" id="btn-guide-mirror" class="btn" style="font-size:12px;">🪞 鏡（6:4ガイド）を開いて確認</button>
       </section>
 
       <div class="section-label"><span>隔週・定期メンテトラッカー</span></div>
@@ -974,7 +917,7 @@
         </div>
         <input type="text" id="daily-good" class="input-line" placeholder="Good：今日よかったこと1つ">
         <input type="text" id="daily-next" class="input-line" placeholder="Next：明日意識すること1つ">
-        <textarea id="daily-memo" class="memo-area" placeholder="自由メモ（肌・髪・睡眠・体調・AIアドバイスもここに保存されます）"></textarea>
+        <textarea id="daily-memo" class="memo-area" placeholder="自由メモ（肌・髪・睡眠・体調など）"></textarea>
       </section>
 
       <div class="section-label"><span>インサイト ＆ つまずき分析（直近30日）</span></div>
@@ -1077,8 +1020,6 @@
   <script>
     (function () {
       const STORAGE_KEY = 'conditioning_pwa_v3';
-      const WORKER_URL = 'https://conditioning-push.7k2dkhthbz.workers.dev';
-      const SECRET_KEY = 'conditioning_push_secret';
       const RING_CIRCUMFERENCE = 2 * Math.PI * 38;
 
       const TIMELINE_ITEMS = [
@@ -1243,47 +1184,12 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      // ===== ① インカメ鏡 ＆ ③ AI写真チェック（モード選択 → 撮影ボタン方式） =====
+      // ===== 鏡（6:4ガイド・カメラ切替のみ） =====
       const mirrorOverlay = document.getElementById('mirror-overlay');
       const mirrorVideo = document.getElementById('mirror-video');
-      const mirrorCanvas = document.getElementById('mirror-canvas');
       const guideLine64 = document.getElementById('guide-line-64');
-      const aiResultBox = document.getElementById('ai-result-box');
-      const aiModeTabs = Array.from(document.querySelectorAll('.ai-mode-tab'));
-      const aiShutterBtn = document.getElementById('btn-ai-shutter');
-
-      const AI_MODE_META = {
-        hair: { label: '📸 髪型AI', btn: '📸 髪型をAI分析する', tag: '【AI髪型チェック】' },
-        overall: { label: '📸 全体AI', btn: '📸 全体をAI分析する', tag: '【AI全体チェック】' },
-        meal: { label: '🍽️ 食事AI', btn: '🍽️ 食事をAI分析する', tag: '【AI食事チェック】' }
-      };
-
       let mirrorStream = null;
       let mirrorFacing = 'user';
-      let selectedAiMode = 'hair';
-      let isAiBusy = false;
-
-      function updateAiModeUI() {
-        const meta = AI_MODE_META[selectedAiMode] || AI_MODE_META.hair;
-        aiModeTabs.forEach(tab => {
-          tab.classList.toggle('is-selected', tab.dataset.aiMode === selectedAiMode);
-          tab.disabled = isAiBusy;
-        });
-        aiShutterBtn.classList.remove('mode-hair', 'mode-overall', 'mode-meal');
-        aiShutterBtn.classList.add(`mode-${selectedAiMode}`);
-        aiShutterBtn.disabled = isAiBusy;
-        aiShutterBtn.textContent = isAiBusy ? `${meta.label} 分析中...` : meta.btn;
-        aiResultBox.classList.remove('mode-hair', 'mode-overall', 'mode-meal');
-        aiResultBox.classList.add(`mode-${selectedAiMode}`);
-      }
-
-      aiModeTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          if (isAiBusy) return;
-          selectedAiMode = tab.dataset.aiMode;
-          updateAiModeUI();
-        });
-      });
 
       async function startMirrorStream() {
         stopMirrorStream();
@@ -1307,10 +1213,6 @@
         mirrorVideo.srcObject = null;
       }
       function openMirror() {
-        isAiBusy = false;
-        aiResultBox.classList.remove('show');
-        aiResultBox.textContent = '';
-        updateAiModeUI();
         mirrorOverlay.classList.add('open');
         startMirrorStream();
       }
@@ -1322,6 +1224,7 @@
       document.getElementById('btn-open-mirror').addEventListener('click', openMirror);
       document.getElementById('btn-guide-mirror').addEventListener('click', openMirror);
       document.getElementById('btn-mirror-close').addEventListener('click', closeMirror);
+      document.getElementById('btn-mirror-done').addEventListener('click', closeMirror);
       document.getElementById('btn-mirror-guide').addEventListener('click', (e) => {
         const on = guideLine64.classList.toggle('show');
         e.currentTarget.classList.toggle('active', on);
@@ -1331,65 +1234,7 @@
         startMirrorStream();
       });
 
-      async function runAiPhotoCheck(mode) {
-        if (isAiBusy) return;
-        const secret = (localStorage.getItem(SECRET_KEY) || '').trim();
-        if (!secret) {
-          return alert('先に「メモ・履歴」タブのプッシュ通知欄に合言葉（API_SECRET）を入力してください');
-        }
-        if (!mirrorVideo.videoWidth) return alert('カメラ映像の準備中です。少し待ってから押してください');
-
-        const meta = AI_MODE_META[mode] || AI_MODE_META.hair;
-        isAiBusy = true;
-        updateAiModeUI();
-        aiResultBox.textContent = `【${meta.label}】写真を分析中...（写真フォルダには保存されません）`;
-        aiResultBox.classList.add('show');
-
-        // メモリ上のcanvasに縮小描画してJPEG化（端末には一切保存しない）
-        const maxSide = 512;
-        const vw = mirrorVideo.videoWidth, vh = mirrorVideo.videoHeight;
-        const scale = Math.min(1, maxSide / Math.max(vw, vh));
-        mirrorCanvas.width = Math.round(vw * scale);
-        mirrorCanvas.height = Math.round(vh * scale);
-        const ctx = mirrorCanvas.getContext('2d');
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        if (mirrorFacing === 'user') {
-          ctx.translate(mirrorCanvas.width, 0);
-          ctx.scale(-1, 1);
-        }
-        ctx.drawImage(mirrorVideo, 0, 0, mirrorCanvas.width, mirrorCanvas.height);
-        const base64 = mirrorCanvas.toDataURL('image/jpeg', 0.68).split(',')[1];
-
-        try {
-          const res = await fetch(`${WORKER_URL}/analyze-photo`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret },
-            body: JSON.stringify({ imageBase64: base64, mode })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            aiResultBox.textContent = `【${meta.label}】分析失敗：${data.error || `ステータス ${res.status}`}`;
-            return;
-          }
-          aiResultBox.textContent = `【${meta.label}】\n${data.advice}`;
-
-          // 今日のメモ欄にも自動追記（写真自体は破棄）
-          const rec = getDayRecord();
-          rec.memo = (rec.memo ? rec.memo + '\n\n' : '') + `${meta.tag}\n${data.advice}`;
-          saveState();
-          renderMemo();
-          renderHistory();
-          showToast(`${meta.label}の結果をメモに保存しました`);
-        } catch (e) {
-          aiResultBox.textContent = `【${meta.label}】通信エラー：${e.message}`;
-        } finally {
-          isAiBusy = false;
-          updateAiModeUI();
-        }
-      }
-      aiShutterBtn.addEventListener('click', () => runAiPhotoCheck(selectedAiMode));
-
-      // ===== ② 髪セット参考動画（YouTube埋め込み） =====
+      // ===== 髪セット参考動画（YouTube埋め込み） =====
       function extractYoutubeId(url) {
         if (!url) return null;
         const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
