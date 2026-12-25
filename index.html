@@ -95,6 +95,55 @@
     html.is-locked, html.is-locked body { overflow: hidden; height: 100%; }
     html.is-locked .app, html.is-locked .bottom-nav { visibility: hidden; pointer-events: none; }
 
+    /* Focus / Sleep Curfew Banner (22:00 - 07:00) */
+    .curfew-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(220, 38, 38, 0.14));
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    .curfew-banner.show { display: block; }
+    .curfew-title { font-size: 13px; font-weight: 800; color: var(--warn); margin-bottom: 3px; }
+    .curfew-desc { font-size: 12px; color: var(--ink-sub); line-height: 1.45; }
+
+    /* Blocked Warning Overlay (?blocked=1) */
+    .blocked-overlay {
+      position: fixed; inset: 0; z-index: 180;
+      background: rgba(7, 11, 20, 0.96);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+      text-align: center;
+    }
+    .blocked-overlay.open { display: flex; }
+    .blocked-card {
+      width: 100%; max-width: 340px;
+      padding: 24px 20px;
+      border-radius: var(--radius-lg);
+      background: #111928;
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+    .blocked-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .blocked-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; line-height: 1.35; }
+    .blocked-desc { margin: 0 0 18px; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+
     /* Lock Screen */
     .lock-screen {
       position: fixed; inset: 0; z-index: 200;
@@ -556,6 +605,16 @@
 </head>
 <body>
 
+  <!-- Blocked Warning Overlay (iOS Shortcut ?blocked=1) -->
+  <div id="blocked-overlay" class="blocked-overlay" role="alertdialog" aria-modal="true">
+    <div class="blocked-card">
+      <div class="blocked-badge">制限タイム発動中</div>
+      <h2 class="blocked-title">今はスマホ・ゲーム<br>制限時間です</h2>
+      <p class="blocked-desc">誘惑に負けず、まずは今日のルーティンと睡眠準備を完了させよう。終わるまで別のアプリは開かない。</p>
+      <button type="button" id="btn-blocked-close" class="btn btn-primary" style="padding:13px;">ルーティンへ戻る</button>
+    </div>
+  </div>
+
   <!-- Lock Screen -->
   <div id="lock-screen" class="lock-screen" aria-modal="true" role="dialog">
     <div class="lock-inner">
@@ -695,6 +754,12 @@
 
     <!-- Tab 1: 今日 -->
     <main id="pane-today" class="tab-pane active">
+      <!-- 22:00 - 07:00 Curfew Banner -->
+      <section id="curfew-banner" class="curfew-banner">
+        <div class="curfew-title">🌙 おやすみ・スマホ制限モード（22:00〜07:00）</div>
+        <div class="curfew-desc">ゲーム・SNSは閉じて睡眠を最優先に。夜ルーティンと★スマホ制限チェックを完了させよう。</div>
+      </section>
+
       <section class="clock-card">
         <div class="clock-top">
           <div>
@@ -751,7 +816,7 @@
           </div>
           <div class="ring-meta">
             <div class="ring-title">今日のコンディション進捗</div>
-            <div class="ring-count"><span id="overall-done">0</span> / <span id="overall-total">13</span> 項目完了</div>
+            <div class="ring-count"><span id="overall-done">0</span> / <span id="overall-total">14</span> 項目完了</div>
             <div id="ring-status-msg" class="ring-sub">今の時間帯から進めよう</div>
             <div id="min-badge" class="min-badge">★ ミニマム未達成</div>
           </div>
@@ -864,6 +929,20 @@
             <li><strong>塗布順：</strong>後ろ・サイド → トップの順に揉み込むようになじませる。</li>
             <li><strong>前髪：</strong>最後に手に残った分だけを毛先中心につまんで整える。</li>
           </ul>
+        </div>
+      </article>
+
+      <article class="guide-card">
+        <button type="button" class="guide-head">
+          <span>iPhoneショートカット連携（制限用）</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="guide-body">
+          <ul>
+            <li>ショートカットの「オートメーション」で制限したいアプリが開かれたときを設定。</li>
+            <li>アクションに「URLを開く」を追加し、下のURLを貼ると警告画面を出せます。</li>
+          </ul>
+          <input type="text" readonly class="input-line" value="https://7k2dkhthbz-del.github.io/my-routine/?blocked=1" style="margin-top:8px;">
         </div>
       </article>
     </main>
@@ -1025,7 +1104,7 @@
       const TIMELINE_ITEMS = [
         { id: 'tl1', time: '07:00', min: 7 * 60, title: '朝ルーティン', desc: '水・プロテイン・ケア・6:4', block: 'morning' },
         { id: 'tl2', time: '11:30', min: 11 * 60 + 30, title: '昼チェック', desc: '固定昼食・サプリ・水分', block: 'day' },
-        { id: 'tl3', time: '22:00', min: 22 * 60, title: '夜リセット', desc: '入浴保湿・8割ドライ', block: 'night' },
+        { id: 'tl3', time: '22:00', min: 22 * 60, title: '夜リセット', desc: '入浴保湿・スマホ制限', block: 'night' },
         { id: 'tl4', time: '22:30', min: 22 * 60 + 30, title: '就寝目標', desc: '22:00画面切替・リラックス', block: 'night' }
       ];
 
@@ -1042,7 +1121,7 @@
         ],
         rules: [
           '姿勢を正し、呼吸を深く保つ',
-          '22:00以降は画面を落として睡眠を最優先にする'
+          '22:00以降はスマホ・ゲームを閉じて睡眠を最優先にする'
         ],
         goals: [
           { title: '英語で海外の選手・関係者と自然に会話する', date: '2027-03-31' }
@@ -1075,7 +1154,8 @@
             { id: 'n1', core: false, title: '入浴・洗顔', detail: { weekday: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡', weekend: 'ワックス日は38℃予洗い1分→シャンプー／顔はキュレル泡', match: '湯船 or 交代浴で疲労抜き／UV落とし丁寧に洗顔' } },
             { id: 'n2', core: false, title: '風呂上がり即保湿', detail: '白潤プレミアム→キュレル乳液→リップ' },
             { id: 'n3', core: false, title: '夜のヘアケア＆8割ドライ', detail: 'エルジューダ＋櫛で6:4に分けサイド押さえ→冷風固定' },
-            { id: 'n4', core: true, title: 'リカバリー＆就寝準備', detail: { weekday: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', weekend: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', match: 'ストレッチ・アシュワガンダ・翌日準備して早め就寝' } }
+            { id: 'n4', core: true, title: 'リカバリー＆就寝準備', detail: { weekday: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', weekend: 'アシュワガンダ摂取・22:00スマホ切替・22:30前就寝', match: 'ストレッチ・アシュワガンダ・翌日準備して早め就寝' } },
+            { id: 'n5', core: true, title: 'スマホ・ゲーム制限を守った', detail: '22:00以降はゲーム・SNSを閉じて睡眠優先' }
           ]
         }
       ];
@@ -1102,6 +1182,10 @@
         if (h >= 4 && h < 11) return { id: 'morning', label: '朝 (04:00〜11:00)' };
         if (h >= 11 && h < 17) return { id: 'day', label: '昼 (11:00〜17:00)' };
         return { id: 'night', label: '夜 (17:00〜04:00)' };
+      }
+      function isCurfewTime(d) {
+        const h = d.getHours();
+        return h >= 22 || h < 7;
       }
       function getNearestTimelineId(d) {
         const nowMin = d.getHours() * 60 + d.getMinutes();
@@ -1183,6 +1267,16 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
+
+      // ===== Blocked Overlay (?blocked=1) =====
+      const blockedOverlay = document.getElementById('blocked-overlay');
+      if (new URLSearchParams(window.location.search).get('blocked') === '1') {
+        blockedOverlay.classList.add('open');
+      }
+      document.getElementById('btn-blocked-close').addEventListener('click', () => {
+        blockedOverlay.classList.remove('open');
+        try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+      });
 
       // ===== 鏡（6:4ガイド・カメラ切替のみ） =====
       const mirrorOverlay = document.getElementById('mirror-overlay');
@@ -1389,6 +1483,7 @@
         document.getElementById('cutoff-right').textContent = nowMin < 22 * 60
           ? `🌙 22:00切替まで${Math.floor((22 * 60 - nowMin) / 60)}h${(22 * 60 - nowMin) % 60}m`
           : '🌙 22:30就寝目標タイム';
+        document.getElementById('curfew-banner').classList.toggle('show', isCurfewTime(now));
       }
 
       function renderClockAndTimeline() {
