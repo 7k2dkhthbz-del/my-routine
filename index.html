@@ -2321,7 +2321,7 @@
       secretEl.value = localStorage.getItem(SECRET_KEY) || '';
       secretEl.addEventListener('input', () => localStorage.setItem(SECRET_KEY, secretEl.value.trim()));
       function urlBase64ToUint8Array(s) { const raw = atob((s + '='.repeat((4 - (s.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); }
-      async function getReg() { return navigator.serviceWorker.register('./sw.js', { scope: './' }); }
+      async function getReg() { return navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }); }
       async function refreshStatus() {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) { statusEl.textContent = '状態：ホーム画面から起動すると設定できます'; return; }
         try { const sub = await (await getReg()).pushManager.getSubscription(); statusEl.textContent = sub ? '状態：ON（iPhoneの「設定」＞「通知」に登録済み）' : '状態：OFF'; }
@@ -2357,6 +2357,9 @@
           if (!saved.maintBrowDate && !saved.maintCutDate) return;
           await fetch(`${WORKER_URL}/maintenance`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret }, body: JSON.stringify({ brow: saved.maintBrowDate || null, cut: saved.maintCutDate || null }) });
         } catch (_) {}
+      }
+      if ('serviceWorker' in navigator) {
+        getReg().then((reg) => { if (reg && reg.update) reg.update().catch(() => {}); }).catch(() => {});
       }
       syncMaintDates(); refreshStatus();
     })();
