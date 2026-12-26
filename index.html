@@ -6,10 +6,10 @@
   <title>コンディショニング</title>
   <link rel="apple-touch-icon" href="./icon.png?v=4">
   <link rel="icon" type="image/png" href="./icon.png?v=4">
-  <link rel="manifest" href="./manifest.json?v=4">
+  <link rel="manifest" href="./manifest.json?v=5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" id="statusBarMeta" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="コンディショニング">
   <meta name="theme-color" id="themeColorMeta" content="#070b14">
   <script>
@@ -20,6 +20,8 @@
         document.documentElement.setAttribute('data-theme', theme);
         var m = document.getElementById('themeColorMeta');
         if (m) m.setAttribute('content', theme === 'dark' ? '#070b14' : '#f1f5f9');
+        var sb = document.getElementById('statusBarMeta');
+        if (sb) sb.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
         var l = JSON.parse(localStorage.getItem('conditioning_lock_v1') || '{}');
         if (l.enabled && l.pinHash) document.documentElement.classList.add('is-locked');
       } catch (e) {}
@@ -27,6 +29,7 @@
   </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f1f5f9;
       --bg-grad: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.08), transparent 45%),
                  radial-gradient(circle at 100% 10%, rgba(56, 189, 248, 0.08), transparent 40%);
@@ -55,6 +58,7 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #070b14;
       --bg-grad: radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.14), transparent 48%),
                  radial-gradient(circle at 95% 15%, rgba(56, 189, 248, 0.10), transparent 42%);
@@ -79,19 +83,48 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html, body {
+    html {
       margin: 0; padding: 0;
+      min-height: 100%;
       background-color: var(--bg);
-      background-image: var(--bg-grad);
-      background-attachment: fixed;
+      transition: background-color 0.25s ease;
+    }
+
+    body {
+      margin: 0; padding: 0;
+      min-height: 100%;
+      background-color: transparent;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: color 0.25s ease;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(82px + var(--safe-bottom));
     }
 
-    body { padding-top: var(--safe-top); padding-bottom: calc(82px + var(--safe-bottom)); }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: var(--bg-grad);
+      background-repeat: no-repeat;
+    }
+
+    @media (display-mode: standalone) {
+      [data-theme="light"] body::after {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: var(--safe-top);
+        z-index: 90;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.08));
+      }
+    }
+
     html.is-locked, html.is-locked body { overflow: hidden; height: 100%; }
     html.is-locked .app, html.is-locked .bottom-nav { visibility: hidden; pointer-events: none; }
 
@@ -147,13 +180,15 @@
     /* Lock Screen */
     .lock-screen {
       position: fixed; inset: 0; z-index: 200;
+      min-height: 100dvh;
       background: var(--bg); background-image: var(--bg-grad); color: var(--ink);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
+      display: none; flex-direction: column; align-items: center;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       padding: calc(20px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
       touch-action: manipulation;
     }
     html.is-locked .lock-screen, .lock-screen.is-setup { display: flex; }
-    .lock-inner { width: 100%; max-width: 300px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .lock-inner { width: 100%; max-width: 300px; margin: auto 0; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
     .lock-icon {
       width: 50px; height: 50px; border-radius: 16px;
       background: var(--surface); border: 1px solid var(--line);
@@ -504,10 +539,26 @@
     .rpe-btn.active { background: var(--accent-2); border-color: var(--accent-2); color: #04130e; }
 
     .input-line {
-      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--line);
-      background: var(--surface-sub); color: var(--ink); font-family: inherit; font-size: 12px;
+      width: 100%; min-width: 0; max-width: 100%;
+      padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+      background: var(--surface-sub); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.4;
     }
     .input-line:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    input[type="date"].input-line {
+      display: block;
+      min-height: 42px;
+      padding: 8px 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .goal-edit-row {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px; border-radius: var(--radius-sm);
+      background: var(--surface-sub); border: 1px solid var(--line);
+    }
+    .goal-edit-top {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center;
+    }
 
     /* Analytics & Chart */
     .insight-box {
@@ -548,7 +599,7 @@
     .saved-badge { font-size: 10px; font-weight: 700; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: var(--surface-sub); border: 1px solid var(--line); }
     .memo-area {
       width: 100%; min-height: 92px; padding: 11px; border-radius: var(--radius-md); border: 1px solid var(--line);
-      background: var(--surface-sub); color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.6; resize: vertical;
+      background: var(--surface-sub); color: var(--ink); font-family: inherit; font-size: 16px; line-height: 1.6; resize: vertical;
     }
     .history-bars { display: flex; flex-direction: column; gap: 10px; }
     .hbar-row { display: grid; grid-template-columns: 56px 1fr 38px 36px 28px; align-items: center; gap: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -869,7 +920,7 @@
         <div id="video-list" style="display:flex;flex-direction:column;gap:10px;"></div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           <input type="text" id="video-new-title" class="input-line" placeholder="タイトル（例：6:4ドライのコツ）">
-          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+          <div style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:6px;">
             <input type="url" id="video-new-url" class="input-line" placeholder="YouTubeのURLを貼り付け">
             <button type="button" id="btn-video-add" class="btn btn-primary" style="width:auto;padding:8px 12px;font-size:12px;">追加</button>
           </div>
@@ -889,7 +940,7 @@
             <button type="button" id="btn-maint-brow" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
           </div>
           <div style="margin-top:8px;">
-            <input type="date" id="maint-brow-date" class="input-line" style="padding:7px 8px;font-size:12px;" aria-label="平行眉メンテの実施日">
+            <input type="date" id="maint-brow-date" class="input-line" aria-label="平行眉メンテの実施日">
           </div>
         </div>
         <div class="maint-status" style="flex-direction:column;align-items:stretch;">
@@ -902,7 +953,7 @@
             <button type="button" id="btn-maint-cut" class="btn btn-primary" style="width:auto;padding:9px 12px;font-size:12px;flex-shrink:0;">今日実施</button>
           </div>
           <div style="margin-top:8px;">
-            <input type="date" id="maint-cut-date" class="input-line" style="padding:7px 8px;font-size:12px;" aria-label="カット・ツーブロック調整の実施日">
+            <input type="date" id="maint-cut-date" class="input-line" aria-label="カット・ツーブロック調整の実施日">
           </div>
         </div>
       </section>
@@ -910,7 +961,7 @@
       <div class="section-label"><span>サプリ・ケア用品 在庫トラッカー</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="supply-list" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <div style="display:grid;grid-template-columns:1fr 72px auto;gap:6px;margin-top:4px;">
+        <div style="display:grid;grid-template-columns:minmax(0, 1fr) 76px auto;gap:6px;margin-top:4px;">
           <input type="text" id="supply-new-name" class="input-line" placeholder="品名（例：化粧水）">
           <input type="number" id="supply-new-days" class="input-line" placeholder="日数" value="30" min="1">
           <button type="button" id="btn-supply-add" class="btn btn-primary" style="width:auto;padding:8px 12px;font-size:12px;">追加</button>
@@ -1458,8 +1509,8 @@
       const editGoalsList = document.getElementById('edit-goals-list');
       function addGoalEditRow(title = '', date = '') {
         const row = document.createElement('div');
-        row.style.cssText = 'display:grid;grid-template-columns:1fr 122px auto;gap:6px;align-items:center;';
-        row.innerHTML = `<input type="text" class="input-line" data-g-title placeholder="目標を入力"><input type="date" class="input-line" data-g-date style="padding:8px 6px;"><button type="button" class="mini-btn" style="color:var(--danger);">×</button>`;
+        row.className = 'goal-edit-row';
+        row.innerHTML = `<div class="goal-edit-top"><input type="text" class="input-line" data-g-title placeholder="目標を入力"><button type="button" class="mini-btn" style="color:var(--danger);flex-shrink:0;">×</button></div><input type="date" class="input-line" data-g-date aria-label="目標の期日">`;
         row.querySelector('[data-g-title]').value = title;
         row.querySelector('[data-g-date]').value = date;
         row.querySelector('button').addEventListener('click', () => row.remove());
@@ -1490,6 +1541,8 @@
         document.documentElement.setAttribute('data-theme', state.theme);
         const m = document.getElementById('themeColorMeta');
         if (m) m.setAttribute('content', isDark ? '#070b14' : '#f1f5f9');
+        const sb = document.getElementById('statusBarMeta');
+        if (sb) sb.setAttribute('content', isDark ? 'black-translucent' : 'default');
         document.getElementById('theme-icon').innerHTML = isDark
           ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
           : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -1742,9 +1795,9 @@
               </div>
               <button type="button" class="mini-btn" data-sup-del style="color:var(--danger);flex-shrink:0;">削除</button>
             </div>
-            <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px;align-items:center;">
-              <input type="date" class="input-line" data-sup-date value="${sup.openedDate || ''}" style="padding:7px 8px;font-size:12px;">
-              <button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:7px 10px;">今日開封</button>
+            <div style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:6px;margin-top:8px;align-items:center;">
+              <input type="date" class="input-line" data-sup-date value="${sup.openedDate || ''}">
+              <button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:9px 10px;">今日開封</button>
             </div>
           `;
           row.querySelector('[data-sup-date]').addEventListener('change', (e) => {
