@@ -1150,6 +1150,7 @@
       <div class="section-label"><span>プッシュ通知（7:00 / 11:30 / 22:00）</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="push-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：確認中...</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;">※iPhoneはSafariから「ホーム画面に追加」したアイコンで開いた場合のみ通知が使えます（Braveや通常のSafariタブは非対応）。</div>
         <input type="password" id="push-secret" placeholder="合言葉（API_SECRET）を入力" class="input-line">
         <div class="btn-row">
           <button type="button" id="btn-push-on" class="btn btn-primary">通知をONにする</button>
@@ -1325,7 +1326,20 @@
       function getBlocks() { return state.customBlocks || DEFAULT_BLOCKS; }
       function getAllItems() { return getBlocks().flatMap(b => b.items); }
       function getTotalItems() { return getAllItems().length; }
-      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+      let saveErrorShown = false;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveErrorShown = false;
+          return true;
+        } catch (e) {
+          if (!saveErrorShown) {
+            saveErrorShown = true;
+            showToast('保存できませんでした（容量やプライベート設定を確認）');
+          }
+          return false;
+        }
+      }
 
       function getDayRecord(key = getTodayKey()) {
         if (!state.days[key]) {
@@ -1378,6 +1392,11 @@
 
       async function startMirrorStream() {
         stopMirrorStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('このブラウザではカメラ機能を利用できません。Safariなど対応ブラウザでお試しください。');
+          closeMirror();
+          return;
+        }
         try {
           mirrorStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: mirrorFacing, width: { ideal: 1280 }, height: { ideal: 1280 } },
@@ -1418,6 +1437,12 @@
         mirrorFacing = mirrorFacing === 'user' ? 'environment' : 'user';
         startMirrorStream();
       });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && mirrorOverlay.classList.contains('open')) closeMirror();
+      });
+      window.addEventListener('pagehide', () => {
+        if (mirrorOverlay.classList.contains('open')) closeMirror();
+      });
 
       // ===== 髪セット参考動画（YouTube埋め込み） =====
       function extractYoutubeId(url) {
@@ -1435,17 +1460,21 @@
         state.videos.forEach((v, idx) => {
           const wrap = document.createElement('div');
           wrap.className = 'video-card-item';
+          const safeId = encodeURIComponent(v.ytId || '');
           wrap.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:12px;font-weight:700;"></span>
-              <button type="button" class="mini-btn" style="color:var(--danger);">削除</button>
+              <span data-vid-title style="font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;"></span>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <a href="https://www.youtube.com/watch?v=${safeId}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="text-decoration:none;white-space:nowrap;">YouTubeで開く</a>
+                <button type="button" data-vid-del class="mini-btn" style="color:var(--danger);">削除</button>
+              </div>
             </div>
             <div class="video-frame-wrap">
-              <iframe src="https://www.youtube-nocookie.com/embed/${v.ytId}" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <iframe src="https://www.youtube-nocookie.com/embed/${safeId}" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
           `;
-          wrap.querySelector('span').textContent = v.title || '髪セット参考動画';
-          wrap.querySelector('button').addEventListener('click', () => {
+          wrap.querySelector('[data-vid-title]').textContent = v.title || '髪セット参考動画';
+          wrap.querySelector('[data-vid-del]').addEventListener('click', () => {
             state.videos.splice(idx, 1); state.videosEdited = true; saveState(); renderVideos();
           });
           list.appendChild(wrap);
@@ -1651,7 +1680,9 @@
           el.id = `block-${block.id}`; el.className = `routine-block ${isNow ? 'is-now' : ''} ${isOpen ? 'is-open' : ''}`;
           const head = document.createElement('button');
           head.type = 'button'; head.className = 'block-header';
-          head.innerHTML = `<div><div class="block-title-row"><span class="block-title">${block.title}</span>${isNow ? '<span class="now-badge">NOW</span>' : ''}</div><div class="block-sub">${block.sub}</div></div><div class="block-right"><span class="block-stat">${doneCount} / ${block.items.length}</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>`;
+          head.innerHTML = `<div><div class="block-title-row"><span class="block-title"></span>${isNow ? '<span class="now-badge">NOW</span>' : ''}</div><div class="block-sub"></div></div><div class="block-right"><span class="block-stat">${doneCount} / ${block.items.length}</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>`;
+          head.querySelector('.block-title').textContent = block.title || '';
+          head.querySelector('.block-sub').textContent = block.sub || '';
           head.addEventListener('click', () => { openBlocks[block.id] = !openBlocks[block.id]; renderRoutines(); });
 
           const body = document.createElement('div'); body.className = 'block-body';
@@ -1667,7 +1698,9 @@
             const title = typeof item.title === 'object' ? (item.title[rec.mode] || item.title.weekday) : item.title;
             const detail = typeof item.detail === 'object' ? (item.detail[rec.mode] || item.detail.weekday) : item.detail;
             const row = document.createElement('label'); row.className = 'check-row';
-            row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-text"><div class="check-title">${item.core ? '<span class="core-star">★</span>' : ''}<span>${title}</span></div><div class="check-detail">${detail || ''}</div></div>`;
+            row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-text"><div class="check-title">${item.core ? '<span class="core-star">★</span>' : ''}<span data-item-title></span></div><div class="check-detail"></div></div>`;
+            row.querySelector('[data-item-title]').textContent = title || '';
+            row.querySelector('.check-detail').textContent = detail || '';
             row.querySelector('input').addEventListener('change', (e) => { rec.checks[item.id] = e.target.checked; saveState(); refreshAllViews(); });
             body.appendChild(row);
           });
@@ -1789,17 +1822,19 @@
           row.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:700;">${sup.name}</div>
+                <div data-sup-name style="font-size:13px;font-weight:700;"></div>
                 <div style="font-size:11px;color:var(--muted);margin-top:2px;">${subText}</div>
                 <div class="maint-badge ${isDue ? 'is-due' : ''}">${badgeText}</div>
               </div>
               <button type="button" class="mini-btn" data-sup-del style="color:var(--danger);flex-shrink:0;">削除</button>
             </div>
             <div style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:6px;margin-top:8px;align-items:center;">
-              <input type="date" class="input-line" data-sup-date value="${sup.openedDate || ''}">
+              <input type="date" class="input-line" data-sup-date>
               <button type="button" class="mini-btn" data-sup-open style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:9px 10px;">今日開封</button>
             </div>
           `;
+          row.querySelector('[data-sup-name]').textContent = sup.name;
+          row.querySelector('[data-sup-date]').value = sup.openedDate || '';
           row.querySelector('[data-sup-date]').addEventListener('change', (e) => {
             state.supplies[idx].openedDate = e.target.value || null;
             saveState();
@@ -1847,8 +1882,11 @@
       let memoSaveTimer = null;
       function renderMemo() { const rec = getDayRecord(); document.getElementById('memo-date-label').textContent = getTodayKey(); goodEl.value = rec.good || ''; nextEl.value = rec.next || ''; memoEl.value = rec.memo || ''; }
       function onTextSave() {
-        const rec = getDayRecord(); rec.good = goodEl.value; rec.next = nextEl.value; rec.memo = memoEl.value; saveState();
-        savedBadge.textContent = '保存中...'; clearTimeout(memoSaveTimer);
+        const rec = getDayRecord(); rec.good = goodEl.value; rec.next = nextEl.value; rec.memo = memoEl.value;
+        const ok = saveState();
+        clearTimeout(memoSaveTimer);
+        if (!ok) { savedBadge.textContent = '保存失敗'; return; }
+        savedBadge.textContent = '保存中...';
         memoSaveTimer = setTimeout(() => { savedBadge.textContent = '保存済み'; renderHistory(); }, 350);
       }
       [goodEl, nextEl, memoEl].forEach(el => el.addEventListener('input', onTextSave));
@@ -1879,7 +1917,12 @@
         if (recordedDays >= 2) {
           Object.values(itemMiss).sort((a, b) => b.miss - a.miss).slice(0, 3).forEach((w, idx) => {
             const div = document.createElement('div'); div.className = 'weak-item';
-            div.innerHTML = `<span>抜けやすい ${idx + 1}位：${w.title}</span><strong>未達 ${w.miss}回</strong>`; weakEl.appendChild(div);
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = `抜けやすい ${idx + 1}位：${w.title}`;
+            const countStrong = document.createElement('strong');
+            countStrong.textContent = `未達 ${w.miss}回`;
+            div.appendChild(labelSpan); div.appendChild(countStrong);
+            weakEl.appendChild(div);
           });
           const daysJp = ['日','月','火','水','木','金','土']; let minW = -1, minAvg = 101;
           for (let w = 0; w < 7; w++) if (wdayCnt[w] > 0 && wdaySum[w] / wdayCnt[w] < minAvg) { minAvg = wdaySum[w] / wdayCnt[w]; minW = w; }
@@ -1951,13 +1994,17 @@
           const titleVal = typeof it.title === 'object' ? it.title.weekday : it.title;
           const detailVal = typeof it.detail === 'object' ? it.detail.weekday : (it.detail || '');
           const row = document.createElement('div'); row.className = 'edit-item-row';
-          row.innerHTML = `<div class="edit-item-head"><button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button><div style="display:flex;gap:4px;"><button type="button" class="mini-btn" data-ed-up>↑</button><button type="button" class="mini-btn" data-ed-down>↓</button><button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button></div></div><input type="text" class="input-line" data-ed-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="項目名"><input type="text" class="input-line" data-ed-detail value="${detailVal.replace(/"/g, '&quot;')}" placeholder="詳細メモ">`;
+          row.innerHTML = `<div class="edit-item-head"><button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button><div style="display:flex;gap:4px;"><button type="button" class="mini-btn" data-ed-up>↑</button><button type="button" class="mini-btn" data-ed-down>↓</button><button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button></div></div><input type="text" class="input-line" data-ed-title placeholder="項目名"><input type="text" class="input-line" data-ed-detail placeholder="詳細メモ">`;
+          const titleInput = row.querySelector('[data-ed-title]');
+          const detailInput = row.querySelector('[data-ed-detail]');
+          titleInput.value = titleVal;
+          detailInput.value = detailVal;
           row.querySelector('[data-ed-star]').addEventListener('click', () => { it.core = !it.core; saveState(); renderEditorList(); });
           row.querySelector('[data-ed-up]').addEventListener('click', () => { if (idx === 0) return; [block.items[idx-1], block.items[idx]] = [block.items[idx], block.items[idx-1]]; saveState(); renderEditorList(); });
           row.querySelector('[data-ed-down]').addEventListener('click', () => { if (idx >= block.items.length - 1) return; [block.items[idx+1], block.items[idx]] = [block.items[idx], block.items[idx+1]]; saveState(); renderEditorList(); });
           row.querySelector('[data-ed-del]').addEventListener('click', () => { block.items.splice(idx, 1); saveState(); renderEditorList(); });
-          row.querySelector('[data-ed-title]').addEventListener('input', (e) => { it.title = e.target.value; saveState(); });
-          row.querySelector('[data-ed-detail]').addEventListener('input', (e) => { it.detail = e.target.value; saveState(); });
+          titleInput.addEventListener('input', (e) => { it.title = e.target.value; saveState(); });
+          detailInput.addEventListener('input', (e) => { it.detail = e.target.value; saveState(); });
           list.appendChild(row);
         });
       }
@@ -1976,7 +2023,26 @@
       document.getElementById('import-file').addEventListener('change', (e) => {
         const file = e.target.files[0]; if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => { try { const data = JSON.parse(reader.result); if (!data || typeof data !== 'object') throw new Error(); state = { ...defaultState(), ...data, days: data.days || {} }; saveState(); initApp(); showToast('バックアップを読み込みました'); } catch (err) { showToast('読み込みに失敗しました'); } };
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
+            const dayCount = data.days && typeof data.days === 'object' ? Object.keys(data.days).length : 0;
+            confirmModal(
+              'バックアップを読み込む',
+              `「${file.name}」（記録 ${dayCount}日分）を読み込みます。現在このスマホに保存されている記録・設定は上書きされます。よろしいですか？`,
+              () => {
+                state = { ...defaultState(), ...data, days: data.days || {} };
+                if (saveState()) {
+                  initApp();
+                  showToast('バックアップを読み込みました');
+                }
+              }
+            );
+          } catch (err) {
+            showToast('読み込みに失敗しました（ファイル形式を確認してください）');
+          }
+        };
         reader.readAsText(file); e.target.value = '';
       });
       document.getElementById('btn-reset-today').addEventListener('click', () => confirmModal('今日のチェックをリセット', '今日のチェック状態をすべて未完了に戻しますか？', () => { getDayRecord().checks = {}; saveState(); refreshAllViews(); showToast('今日のチェックをリセットしました'); }));
