@@ -320,11 +320,13 @@
     .life-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
     .life-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-2); }
     .life-days {
-      font-size: 24px;
+      font-size: clamp(15px, 4.65vw, 22px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
       line-height: 1.25;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
     .life-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 4px; font-weight: 600; }
     .life-bar { width: 100%; height: 7px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; }
@@ -980,7 +982,10 @@
               <span id="timer-step-name" class="timer-step-name">1/7 鎖骨ほぐし（左）</span>
               <span id="timer-count" class="timer-count">10s</span>
             </div>
-            <div id="timer-step-sub" class="timer-step-sub">くぼみを内から外へ軽く流す（摩擦NG）</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+              <div id="timer-step-sub" class="timer-step-sub" style="margin-top:0;">くぼみを内から外へ軽く流す（摩擦NG）</div>
+              <button type="button" id="btn-timer-sound" class="mini-btn" style="flex-shrink:0;" aria-pressed="true">🔔 音ON</button>
+            </div>
             <div class="timer-bar"><div id="timer-bar-fill" class="timer-bar-fill"></div></div>
             <div class="btn-row">
               <button type="button" id="btn-timer-toggle" class="btn btn-primary">スタート</button>
@@ -1134,7 +1139,7 @@
       <div class="section-label"><span>過去のメモ・PDCA一覧</span></div>
       <section class="card"><div id="past-memo-list" class="past-memo-list"></div></section>
 
-      <div class="section-label"><span>アプリロック（Face ID / 4桁PIN・毎回すぐロック）</span></div>
+      <div class="section-label"><span>アプリロック（Face ID / 4桁PIN・30秒後にロック）</span></div>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div id="lock-settings-status" style="font-size:12px;color:var(--ink-sub);font-weight:600;">状態：OFF</div>
         <div class="btn-row">
@@ -1292,7 +1297,7 @@
 
       function defaultState() {
         return {
-          theme: 'dark', maintBrowDate: null, maintCutDate: null,
+          theme: 'dark', timerSound: true, maintBrowDate: null, maintCutDate: null,
           supplies: clone(DEFAULT_SUPPLIES), mindset: clone(DEFAULT_MINDSET),
           videos: clone(DEFAULT_VIDEOS), videosEdited: false, customBlocks: null, days: {}
         };
@@ -1306,6 +1311,7 @@
           const videos = hasVideos ? parsed.videos : (parsed.videosEdited ? [] : clone(DEFAULT_VIDEOS));
           return {
             ...defaultState(), ...parsed,
+            timerSound: parsed.timerSound !== false,
             supplies: Array.isArray(parsed.supplies) ? parsed.supplies : clone(DEFAULT_SUPPLIES),
             videos,
             videosEdited: !!parsed.videosEdited,
@@ -1495,7 +1501,8 @@
       function getCurrentQuote() {
         const list = (state.mindset && state.mindset.quotes || []).filter(q => q.trim());
         if (list.length === 0) return '';
-        return list[(Math.floor(Date.now() / 86400000) + quoteOffset) % list.length];
+        const jstDay = Math.floor((Date.now() + 9 * 3600000) / 86400000);
+        return list[(jstDay + quoteOffset) % list.length];
       }
       function renderMindset() {
         const q = getCurrentQuote();
@@ -1737,7 +1744,40 @@
         { name: '6/7 咬筋ほぐし（右）', sec: 20, sub: '口を半開きにして頬の奥を円を描くように' },
         { name: '7/7 冷水仕上げ', sec: 30, sub: '冷水で引き締めて完了！' }
       ];
-      let timerIdx = 0, timerRem = TIMER_STEPS[0].sec, timerId = null;
+      let timerIdx = 0, timerRem = TIMER_STEPS[0].sec, timerId = null, timerAudioCtx = null;
+      function ensureTimerAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!timerAudioCtx) timerAudioCtx = new AudioCtx();
+          if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume().catch(() => {});
+          return timerAudioCtx;
+        } catch (e) { return null; }
+      }
+      function playTimerChime(kind = 'step') {
+        if (state.timerSound === false) return;
+        const ctx = ensureTimerAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = kind === 'done'
+            ? [{ f: 523.25, t: 0, d: 0.36, g: 0.12 }, { f: 659.25, t: 0.13, d: 0.38, g: 0.12 }, { f: 1046.5, t: 0.27, d: 0.55, g: 0.14 }]
+            : [{ f: 587.33, t: 0, d: 0.28, g: 0.11 }, { f: 880.0, t: 0.11, d: 0.36, g: 0.12 }];
+          notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            gain.gain.setValueAtTime(0.0001, now + n.t);
+            gain.gain.linearRampToValueAtTime(n.g, now + n.t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.03);
+          });
+        } catch (e) {}
+      }
       function renderTimerUI() {
         const s = TIMER_STEPS[timerIdx];
         document.getElementById('timer-step-name').textContent = s.name;
@@ -1745,15 +1785,35 @@
         document.getElementById('timer-count').textContent = `${timerRem}s`;
         document.getElementById('timer-bar-fill').style.width = `${((s.sec - timerRem) / s.sec) * 100}%`;
         document.getElementById('btn-timer-toggle').textContent = timerId ? '一時停止' : 'スタート';
+        const soundBtn = document.getElementById('btn-timer-sound');
+        if (soundBtn) {
+          const on = state.timerSound !== false;
+          soundBtn.textContent = on ? '🔔 音ON' : '🔇 音OFF';
+          soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
       }
+      document.getElementById('btn-timer-sound').addEventListener('click', () => {
+        state.timerSound = state.timerSound === false;
+        saveState();
+        renderTimerUI();
+        if (state.timerSound) {
+          ensureTimerAudio();
+          playTimerChime('step');
+        }
+      });
       document.getElementById('btn-timer-toggle').addEventListener('click', () => {
         if (timerId) { clearInterval(timerId); timerId = null; renderTimerUI(); return; }
+        if (state.timerSound !== false) ensureTimerAudio();
         timerId = setInterval(() => {
           timerRem--;
           if (timerRem <= 0) {
             if (navigator.vibrate) navigator.vibrate(120);
             timerIdx++;
-            if (timerIdx >= TIMER_STEPS.length) { clearInterval(timerId); timerId = null; timerIdx = 0; timerRem = TIMER_STEPS[0].sec; renderTimerUI(); showToast('むくみ抜き＆冷水仕上げ完了！'); return; }
+            if (timerIdx >= TIMER_STEPS.length) {
+              playTimerChime('done');
+              clearInterval(timerId); timerId = null; timerIdx = 0; timerRem = TIMER_STEPS[0].sec; renderTimerUI(); showToast('むくみ抜き＆冷水仕上げ完了！'); return;
+            }
+            playTimerChime('step');
             timerRem = TIMER_STEPS[timerIdx].sec;
           }
           renderTimerUI();
@@ -2080,18 +2140,27 @@
     })();
   </script>
 
-  <!-- アプリロック（Face ID + 4桁PIN・毎回すぐロック・名言表示対応） -->
+  <!-- アプリロック（Face ID + 4桁PIN・30秒後にロック・名言表示対応） -->
   <script>
     (function () {
       const LOCK_KEY = 'conditioning_lock_v1';
+      const LOCK_GRACE_MS = 30000;
       const lockScreenEl = document.getElementById('lock-screen'), lockTitleEl = document.getElementById('lock-title'), lockQuoteEl = document.getElementById('lock-quote'), lockSubEl = document.getElementById('lock-sub'), lockErrorEl = document.getElementById('lock-error');
       const pinDotsWrap = document.getElementById('pin-dots'), pinDots = Array.from(pinDotsWrap.querySelectorAll('.pin-dot'));
       const btnFaceIdUnlock = document.getElementById('btn-faceid-unlock'), btnLockCancel = document.getElementById('btn-lock-cancel'), btnKeyDel = document.getElementById('btn-key-del');
       const settingsStatusEl = document.getElementById('lock-settings-status'), btnSetPin = document.getElementById('btn-lock-set-pin'), btnRegFaceId = document.getElementById('btn-lock-reg-faceid'), btnLockTest = document.getElementById('btn-lock-test'), btnLockDisable = document.getElementById('btn-lock-disable');
 
       let lockState = loadLockState(), lockMode = 'unlock', pinBuf = '', firstSetupPin = '', isCheckingPin = false, isAuthenticating = false;
+      let hiddenAt = null, graceTimer = null;
       function loadLockState() { try { const p = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}'); return { enabled: !!p.enabled, pinHash: p.pinHash || null, credId: p.credId || null }; } catch (e) { return { enabled: false, pinHash: null, credId: null }; } }
       function saveLockState() { try { localStorage.setItem(LOCK_KEY, JSON.stringify(lockState)); } catch (e) {} }
+      function clearGraceLock() { if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; } hiddenAt = null; }
+      function scheduleGraceLock() {
+        if (!lockState.enabled || !lockState.pinHash || isAuthenticating || document.documentElement.classList.contains('is-locked')) return;
+        if (!hiddenAt) hiddenAt = Date.now();
+        if (graceTimer) clearTimeout(graceTimer);
+        graceTimer = setTimeout(() => { if (document.hidden) lockNow(); }, LOCK_GRACE_MS);
+      }
       function b64urlFromBuf(buf) { let bin = ''; new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
       function b64urlToBuf(str) { const raw = atob((str + '='.repeat((4 - (str.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); }
       async function hashPin(pin) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('conditioning_pin_v1:' + pin)); return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -2099,8 +2168,8 @@
       function triggerShake(msg) { lockErrorEl.textContent = msg; pinDotsWrap.classList.remove('shake'); void pinDotsWrap.offsetWidth; pinDotsWrap.classList.add('shake'); setTimeout(() => { pinBuf = ''; updateDots(); isCheckingPin = false; }, 360); }
       function renderLockSettings() {
         if (!lockState.enabled || !lockState.pinHash) { settingsStatusEl.textContent = '状態：OFF（未設定）'; btnSetPin.textContent = '4桁PINを設定'; btnRegFaceId.textContent = 'Face IDを登録'; }
-        else if (lockState.credId) { settingsStatusEl.textContent = '状態：ON（Face ID ＋ 4桁PIN / 毎回すぐロック）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを再登録'; }
-        else { settingsStatusEl.textContent = '状態：ON（4桁PINのみ / Face ID未登録）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを登録'; }
+        else if (lockState.credId) { settingsStatusEl.textContent = '状態：ON（Face ID ＋ 4桁PIN / 30秒後にロック）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを再登録'; }
+        else { settingsStatusEl.textContent = '状態：ON（4桁PINのみ / 30秒後にロック）'; btnSetPin.textContent = '4桁PINを変更'; btnRegFaceId.textContent = 'Face IDを登録'; }
       }
       function renderLockScreen() {
         updateDots();
@@ -2115,8 +2184,8 @@
           lockTitleEl.textContent = '4桁PINを確認'; lockQuoteEl.style.display = 'none'; lockSubEl.textContent = '確認のためもう一度入力してください'; btnFaceIdUnlock.style.display = 'none'; btnLockCancel.classList.remove('key-empty');
         }
       }
-      function lockNow() { if (!lockState.enabled || !lockState.pinHash || isAuthenticating) return; lockMode = 'unlock'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.add('is-locked'); renderLockScreen(); }
-      function unlockNow() { pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.remove('is-locked'); updateDots(); }
+      function lockNow() { if (!lockState.enabled || !lockState.pinHash || isAuthenticating) return; clearGraceLock(); lockMode = 'unlock'; pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.add('is-locked'); renderLockScreen(); }
+      function unlockNow() { clearGraceLock(); pinBuf = ''; firstSetupPin = ''; lockErrorEl.textContent = ''; isCheckingPin = false; lockScreenEl.classList.remove('is-setup'); document.documentElement.classList.remove('is-locked'); updateDots(); }
       async function handlePinComplete() {
         isCheckingPin = true;
         if (lockMode === 'unlock') { try { if (await hashPin(pinBuf) === lockState.pinHash) unlockNow(); else triggerShake('PINが違います'); } catch (e) { triggerShake('認証エラー'); } return; }
@@ -2151,8 +2220,20 @@
       btnLockTest.addEventListener('click', () => { if (!lockState.enabled) return alert('先に4桁PINを設定してください'); lockNow(); });
       btnLockDisable.addEventListener('click', () => { if (!lockState.enabled || !confirm('アプリロックをOFFにしますか？')) return; lockState = { enabled: false, pinHash: null, credId: null }; saveLockState(); unlockNow(); renderLockSettings(); });
 
-      document.addEventListener('visibilitychange', () => { if (document.hidden) lockNow(); else if (document.documentElement.classList.contains('is-locked') && lockState.credId) setTimeout(() => unlockWithFaceId(true), 150); });
-      window.addEventListener('pagehide', lockNow);
+      function handleReturnFromBackground() {
+        const elapsed = hiddenAt ? (Date.now() - hiddenAt) : 0;
+        clearGraceLock();
+        if (elapsed >= LOCK_GRACE_MS) lockNow();
+        if (document.documentElement.classList.contains('is-locked') && lockState.credId) {
+          setTimeout(() => unlockWithFaceId(true), 150);
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) scheduleGraceLock();
+        else handleReturnFromBackground();
+      });
+      window.addEventListener('pagehide', scheduleGraceLock);
+      window.addEventListener('pageshow', (e) => { if (e.persisted) handleReturnFromBackground(); });
       renderLockSettings();
       if (lockState.enabled && lockState.pinHash) { lockNow(); if (lockState.credId) setTimeout(() => unlockWithFaceId(true), 150); }
     })();
@@ -2205,7 +2286,6 @@
           await fetch(`${WORKER_URL}/maintenance`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Secret': secret }, body: JSON.stringify({ brow: saved.maintBrowDate || null, cut: saved.maintCutDate || null }) });
         } catch (_) {}
       }
-      ['btn-maint-brow', 'btn-maint-cut'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => setTimeout(syncMaintDates, 100)); });
       syncMaintDates(); refreshStatus();
     })();
   </script>
