@@ -786,11 +786,16 @@
   <div id="editor-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:420px;">
       <h3 class="modal-title">ルーティン項目のカスタム編集</h3>
-      <p class="modal-desc">★マークの項目をすべて完了すると「ミニマム達成」として連続記録を維持できます。</p>
-      <div class="seg-toggle" style="margin:0 0 12px;">
+      <p class="modal-desc">★マークはミニマム達成対象です。平日／休日／試合・遠征ごとに内容を変えられます。</p>
+      <div class="seg-toggle" style="margin:0 0 8px;">
         <button type="button" class="seg-btn active" data-edit-block="morning">朝</button>
         <button type="button" class="seg-btn" data-edit-block="day">昼</button>
         <button type="button" class="seg-btn" data-edit-block="night">夜</button>
+      </div>
+      <div class="seg-toggle" style="margin:0 0 12px;">
+        <button type="button" class="seg-btn active" data-edit-mode="weekday">平日</button>
+        <button type="button" class="seg-btn" data-edit-mode="weekend">休日</button>
+        <button type="button" class="seg-btn" data-edit-mode="match">試合・遠征</button>
       </div>
       <div id="editor-list"></div>
       <div style="display:flex;gap:8px;margin-top:8px;">
@@ -1702,8 +1707,8 @@
 
           block.items.forEach(item => {
             const checked = !!rec.checks[item.id];
-            const title = typeof item.title === 'object' ? (item.title[rec.mode] || item.title.weekday) : item.title;
-            const detail = typeof item.detail === 'object' ? (item.detail[rec.mode] || item.detail.weekday) : item.detail;
+            const title = getModeText(item.title, rec.mode);
+            const detail = getModeText(item.detail, rec.mode);
             const row = document.createElement('label'); row.className = 'check-row';
             row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-text"><div class="check-title">${item.core ? '<span class="core-star">★</span>' : ''}<span data-item-title></span></div><div class="check-detail"></div></div>`;
             row.querySelector('[data-item-title]').textContent = title || '';
@@ -1956,7 +1961,7 @@
         const insightEl = document.getElementById('insight-box'), weakEl = document.getElementById('weak-list');
         weakEl.innerHTML = '';
         const highScores = [], lowScores = [], allItems = getAllItems(), itemMiss = {};
-        allItems.forEach(it => { itemMiss[it.id] = { title: typeof it.title === 'object' ? it.title.weekday : it.title, miss: 0 }; });
+        allItems.forEach(it => { itemMiss[it.id] = { title: getModeText(it.title, 'weekday'), miss: 0 }; });
         const wdaySum = [0,0,0,0,0,0,0], wdayCnt = [0,0,0,0,0,0,0]; let recordedDays = 0;
 
         for (let i = 0; i < 30; i++) {
@@ -2043,36 +2048,103 @@
       }
 
       // カスタム項目エディタ
-      let editBlockId = 'morning';
+      let editBlockId = 'morning', editMode = 'weekday';
       const editorModal = document.getElementById('editor-modal');
+      function getModeText(field, mode) {
+        if (field && typeof field === 'object') {
+          return field[mode] !== undefined ? field[mode] : (field.weekday !== undefined ? field.weekday : '');
+        }
+        return field || '';
+      }
+      function setModeText(item, prop, mode, val) {
+        const cur = item[prop];
+        if (!cur || typeof cur !== 'object') {
+          const base = cur || '';
+          item[prop] = { weekday: base, weekend: base, match: base };
+        } else {
+          if (item[prop].weekday === undefined) item[prop].weekday = '';
+          if (item[prop].weekend === undefined) item[prop].weekend = item[prop].weekday;
+          if (item[prop].match === undefined) item[prop].match = item[prop].weekday;
+        }
+        item[prop][mode] = val;
+      }
+      function isItemModeSpecific(item) {
+        const titles = ['weekday', 'weekend', 'match'].map(m => getModeText(item.title, m));
+        const details = ['weekday', 'weekend', 'match'].map(m => getModeText(item.detail, m));
+        return !(titles[0] === titles[1] && titles[1] === titles[2] && details[0] === details[1] && details[1] === details[2]);
+      }
       function ensureCustomBlocks() { if (!state.customBlocks) state.customBlocks = clone(DEFAULT_BLOCKS); }
+      function getMutableEditBlock() { ensureCustomBlocks(); return state.customBlocks.find(b => b.id === editBlockId); }
+      function updateEditorModeTabs() {
+        document.querySelectorAll('[data-edit-block]').forEach(b => b.classList.toggle('active', b.dataset.editBlock === editBlockId));
+        document.querySelectorAll('[data-edit-mode]').forEach(b => b.classList.toggle('active', b.dataset.editMode === editMode));
+      }
       function renderEditorList() {
-        ensureCustomBlocks();
-        const block = state.customBlocks.find(b => b.id === editBlockId), list = document.getElementById('editor-list');
+        updateEditorModeTabs();
+        const block = getBlocks().find(b => b.id === editBlockId), list = document.getElementById('editor-list');
         list.innerHTML = '';
+        if (!block) return;
         block.items.forEach((it, idx) => {
-          const titleVal = typeof it.title === 'object' ? it.title.weekday : it.title;
-          const detailVal = typeof it.detail === 'object' ? it.detail.weekday : (it.detail || '');
+          const titleVal = getModeText(it.title, editMode);
+          const detailVal = getModeText(it.detail, editMode);
           const row = document.createElement('div'); row.className = 'edit-item-row';
-          row.innerHTML = `<div class="edit-item-head"><button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button><div style="display:flex;gap:4px;"><button type="button" class="mini-btn" data-ed-up>↑</button><button type="button" class="mini-btn" data-ed-down>↓</button><button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button></div></div><input type="text" class="input-line" data-ed-title placeholder="項目名"><input type="text" class="input-line" data-ed-detail placeholder="詳細メモ">`;
+          row.innerHTML = `<div class="edit-item-head"><button type="button" class="mini-btn ${it.core ? 'is-star' : ''}" data-ed-star>★ ミニマム</button><div style="display:flex;gap:4px;"><button type="button" class="mini-btn" data-ed-up>↑</button><button type="button" class="mini-btn" data-ed-down>↓</button><button type="button" class="mini-btn" data-ed-del style="color:var(--danger);">削除</button></div></div><input type="text" class="input-line" data-ed-title placeholder="項目名"><input type="text" class="input-line" data-ed-detail placeholder="詳細メモ"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span data-ed-badge style="font-size:10px;font-weight:700;color:var(--muted);"></span><button type="button" class="mini-btn" data-ed-sync style="font-size:10px;">全モードに適用</button></div>`;
           const titleInput = row.querySelector('[data-ed-title]');
           const detailInput = row.querySelector('[data-ed-detail]');
+          const modeBadge = row.querySelector('[data-ed-badge]');
           titleInput.value = titleVal;
           detailInput.value = detailVal;
-          row.querySelector('[data-ed-star]').addEventListener('click', () => { it.core = !it.core; saveState(); renderEditorList(); });
-          row.querySelector('[data-ed-up]').addEventListener('click', () => { if (idx === 0) return; [block.items[idx-1], block.items[idx]] = [block.items[idx], block.items[idx-1]]; saveState(); renderEditorList(); });
-          row.querySelector('[data-ed-down]').addEventListener('click', () => { if (idx >= block.items.length - 1) return; [block.items[idx+1], block.items[idx]] = [block.items[idx], block.items[idx+1]]; saveState(); renderEditorList(); });
-          row.querySelector('[data-ed-del]').addEventListener('click', () => { block.items.splice(idx, 1); saveState(); renderEditorList(); });
-          titleInput.addEventListener('input', (e) => { it.title = e.target.value; saveState(); });
-          detailInput.addEventListener('input', (e) => { it.detail = e.target.value; saveState(); });
+          const refreshBadge = (targetItem) => {
+            modeBadge.textContent = isItemModeSpecific(targetItem) ? 'モード別設定中' : '全モード共通';
+          };
+          refreshBadge(it);
+          row.querySelector('[data-ed-star]').addEventListener('click', () => {
+            const target = getMutableEditBlock().items[idx];
+            if (!target) return;
+            target.core = !target.core; saveState(); renderEditorList();
+          });
+          row.querySelector('[data-ed-up]').addEventListener('click', () => {
+            if (idx === 0) return;
+            const items = getMutableEditBlock().items;
+            [items[idx-1], items[idx]] = [items[idx], items[idx-1]]; saveState(); renderEditorList();
+          });
+          row.querySelector('[data-ed-down]').addEventListener('click', () => {
+            const items = getMutableEditBlock().items;
+            if (idx >= items.length - 1) return;
+            [items[idx+1], items[idx]] = [items[idx], items[idx+1]]; saveState(); renderEditorList();
+          });
+          row.querySelector('[data-ed-del]').addEventListener('click', () => {
+            getMutableEditBlock().items.splice(idx, 1); saveState(); renderEditorList();
+          });
+          row.querySelector('[data-ed-sync]').addEventListener('click', () => {
+            const target = getMutableEditBlock().items[idx];
+            if (!target) return;
+            const t = titleInput.value, d = detailInput.value;
+            target.title = t;
+            target.detail = d;
+            saveState(); refreshBadge(target); showToast('この項目を全モード共通にそろえました');
+          });
+          titleInput.addEventListener('input', (e) => {
+            const target = getMutableEditBlock().items[idx];
+            if (!target) return;
+            setModeText(target, 'title', editMode, e.target.value);
+            saveState(); refreshBadge(target);
+          });
+          detailInput.addEventListener('input', (e) => {
+            const target = getMutableEditBlock().items[idx];
+            if (!target) return;
+            setModeText(target, 'detail', editMode, e.target.value);
+            saveState(); refreshBadge(target);
+          });
           list.appendChild(row);
         });
       }
-      document.getElementById('btn-open-editor').addEventListener('click', () => { editorModal.classList.add('open'); renderEditorList(); });
+      document.getElementById('btn-open-editor').addEventListener('click', () => { editMode = getDayRecord().mode || 'weekday'; editorModal.classList.add('open'); renderEditorList(); });
       document.getElementById('btn-editor-close').addEventListener('click', () => { editorModal.classList.remove('open'); refreshAllViews(); showToast('カスタム項目を反映しました'); });
-      document.getElementById('btn-editor-add').addEventListener('click', () => { ensureCustomBlocks(); state.customBlocks.find(b => b.id === editBlockId).items.push({ id: 'c_' + Date.now(), core: false, title: '新しい項目', detail: '' }); saveState(); renderEditorList(); });
+      document.getElementById('btn-editor-add').addEventListener('click', () => { getMutableEditBlock().items.push({ id: 'c_' + Date.now(), core: false, title: '新しい項目', detail: '' }); saveState(); renderEditorList(); });
       document.getElementById('btn-editor-reset').addEventListener('click', () => { if (!confirm('ルーティン項目を初期設定に戻しますか？')) return; state.customBlocks = null; saveState(); renderEditorList(); });
-      document.querySelectorAll('[data-edit-block]').forEach(btn => btn.addEventListener('click', () => { editBlockId = btn.dataset.editBlock; document.querySelectorAll('[data-edit-block]').forEach(b => b.classList.toggle('active', b.dataset.editBlock === editBlockId)); renderEditorList(); }));
+      document.querySelectorAll('[data-edit-block]').forEach(btn => btn.addEventListener('click', () => { editBlockId = btn.dataset.editBlock; renderEditorList(); }));
+      document.querySelectorAll('[data-edit-mode]').forEach(btn => btn.addEventListener('click', () => { editMode = btn.dataset.editMode; renderEditorList(); }));
 
       // Export / Import / Reset
       document.getElementById('btn-export').addEventListener('click', () => {
